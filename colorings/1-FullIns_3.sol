@@ -1,0 +1,32 @@
+c instance 1-FullIns_3
+c proper coloring with 4 colors (chromatic number), checked on every edge
+1 2
+2 1
+3 3
+4 1
+5 2
+6 2
+7 3
+8 2
+9 1
+10 2
+11 4
+12 3
+13 3
+14 2
+15 2
+16 3
+17 2
+18 4
+19 1
+20 1
+21 1
+22 1
+23 1
+24 1
+25 1
+26 1
+27 1
+28 2
+29 1
+30 3

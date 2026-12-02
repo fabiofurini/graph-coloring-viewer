@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viewer — BPCOL+ colorings</title>
+<meta name="description" content="Draw a graph and a coloring, list the color classes and check every edge.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><img src="assets/favicon.svg" width="30" height="30" alt="">BPCOL+ colorings<span>Exact graph coloring</span></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" aria-label="Main">
+      <a href="index.html#method">Method</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="viewer.html" aria-current="page">Viewer</a>
+      <a href="index.html#paper">Paper</a>
+      <a class="nav-box" href="https://arxiv.org/abs/2606.08356">arXiv<span>↗</span></a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="wrap page-head">
+  <a class="back" href="gallery.html">← Gallery</a>
+  <p class="eyebrow">Viewer</p>
+  <h1>Check a coloring, <em>edge by edge.</em></h1>
+  <p class="lead">Choose a solved instance, or load your own graph and coloring. Everything runs in your browser; nothing is uploaded.</p>
+</section>
+<div class="wrap">
+  <div class="explorer">
+    <div class="side">
+      <label class="field">Solved DIMACS instance<select id="gal"><option value="">Choose an instance</option></select></label>
+      <p class="field" style="margin-bottom:8px">Or load your own files</p>
+      <div class="files">
+        <label class="file">Graph (.col)<input type="file" id="fGraph" accept=".col,.txt,.clq,text/plain"></label>
+        <label class="file">Coloring<input type="file" id="fSol" accept=".sol,.txt,.col,text/plain"></label>
+      </div>
+      <div class="status wait" id="verdict" role="status">No graph loaded</div>
+      <p class="small muted" id="names"></p>
+      <div class="counters" id="figs"></div>
+      <div class="classes" id="classes"></div>
+      <p class="small muted" id="clsInfo" style="margin-top:10px"></p>
+    </div>
+    <div class="visual">
+      <div class="vis-top">
+        <div class="tabs">
+          <button class="tab" type="button" id="vGraph" aria-pressed="true">Graph</button>
+          <button class="tab" type="button" id="vMat" aria-pressed="false">Matrix by class</button>
+          <button class="tab" type="button" id="vEdges" aria-pressed="true">Edges</button>
+        </div>
+        <span id="hint"></span>
+      </div>
+      <div class="fig" id="fig"><canvas id="cv"></canvas><div class="tip" id="tip"></div><div class="drop">Drop the graph and the coloring here</div></div>
+      <div class="vis-bottom"><span class="legend"><i></i>edge with both ends of one color</span><span>Large graphs: one disc per color class</span></div>
+    </div>
+  </div>
+  <details class="help">
+    <summary>Formats and options</summary>
+    <div>
+      <p>Graph: DIMACS format, <code>p edge n m</code> then one line <code>e u v</code> per edge, vertices from 1. Coloring, any of: one line <code>v c</code> per vertex; one color per line in vertex order; one color class per line as <code>[v1, v2, ...]</code>. Colors can be any integers. Files dropped on the drawing are recognised by their content.</p>
+      <p><label class="field" style="display:inline-flex;flex-direction:row;align-items:center;gap:10px">Vertex numbers in the coloring <select id="base"><option value="auto">detect</option><option value="1">from 1</option><option value="0">from 0</option></select></label> <button class="button secondary" type="button" id="bCopy">Copy coloring</button> <button class="button secondary" type="button" id="bEx">Example: myciel4</button></p>
+      <p>Paste text instead of loading files:</p>
+      <p><textarea id="tGraph" aria-label="Graph in DIMACS format" rows="6" style="width:100%;font-family:var(--mono)" placeholder="p edge 4 4&#10;e 1 2&#10;e 2 3&#10;e 3 4&#10;e 4 1"></textarea></p>
+      <p><textarea id="tSol" aria-label="Coloring" rows="4" style="width:100%;font-family:var(--mono)" placeholder="1 1&#10;2 2&#10;3 1&#10;4 2"></textarea></p>
+      <p><button class="button secondary" type="button" id="bPaste">Show pasted graph and coloring</button></p>
+      <p>Links: <code>viewer.html?instance=NAME</code> opens a solved instance; <code>viewer.html?graph=URL&amp;coloring=URL</code> opens files served by the same site.</p>
+    </div>
+  </details>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p>Optimal colorings computed by BPCOL+, from M. Zheng, R. Baldacci, F. Furini and Q. Wu, <a href="https://arxiv.org/abs/2606.08356">Advancing Branch-and-Price for Graph Coloring: New Pricing Strategies and Benchmark Results</a>, arXiv:2606.08356 (2026). Instances: DIMACS benchmark (Johnson and Trick 1996).</p>
+    <p><a href="https://github.com/fabiofurini/graph-coloring-viewer">Source of this site ↗</a> · MIT License</p>
+  </div>
+</footer>
+<script src="assets/site.js"></script>
+<script src="assets/viewer.js"></script>
+</body>
+</html>

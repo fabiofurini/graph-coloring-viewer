@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gallery — BPCOL+ colorings</title>
+<meta name="description" content="Optimal colorings of DIMACS graph coloring instances solved by BPCOL+.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><img src="assets/favicon.svg" width="30" height="30" alt="">BPCOL+ colorings<span>Exact graph coloring</span></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" aria-label="Main">
+      <a href="index.html#method">Method</a>
+      <a href="gallery.html" aria-current="page">Gallery</a>
+      <a href="viewer.html">Viewer</a>
+      <a href="index.html#paper">Paper</a>
+      <a class="nav-box" href="https://arxiv.org/abs/2606.08356">arXiv<span>↗</span></a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="wrap page-head">
+  <a class="back" href="index.html">← Home</a>
+  <p class="eyebrow">Gallery</p>
+  <h1>Optimal colorings of <em>DIMACS</em> graphs.</h1>
+  <p class="lead">81 instances of the DIMACS benchmark, each with a coloring that uses exactly χ colors, the chromatic number proved by BPCOL+. Open a card to inspect the coloring and check it edge by edge.</p>
+</section>
+<section class="wrap section">
+  <div class="filters">
+    <h3 id="count" aria-live="polite"></h3>
+    <div class="ctl">
+      <label class="field">Family<select id="family"><option value="">All families</option></select></label>
+      <label class="field">Instance<input type="search" id="q" placeholder="e.g. queen" autocomplete="off"></label>
+    </div>
+  </div>
+  <div class="cards" id="cards"></div>
+  <div class="pending">
+    <p class="eyebrow">Coming with the final runs</p>
+    <h3>Solved by BPCOL+, coloring to be added</h3>
+    <p class="note">BPCOL+ solves 96 DIMACS instances in the paper. For the following 15, the chromatic number is known, and the colorings will be added from the final runs of the code.</p>
+    <table><thead><tr><th>Instance</th><th>Family</th><th class="num">Vertices</th><th class="num">Edges</th><th class="num">χ</th></tr></thead><tbody id="pending"></tbody></table>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p>Optimal colorings computed by BPCOL+, from M. Zheng, R. Baldacci, F. Furini and Q. Wu, <a href="https://arxiv.org/abs/2606.08356">Advancing Branch-and-Price for Graph Coloring: New Pricing Strategies and Benchmark Results</a>, arXiv:2606.08356 (2026). Instances: DIMACS benchmark (Johnson and Trick 1996).</p>
+    <p><a href="https://github.com/fabiofurini/graph-coloring-viewer">Source of this site ↗</a> · MIT License</p>
+  </div>
+</footer>
+<script src="assets/site.js"></script>
+<script src="assets/gallery.js"></script>
+</body>
+</html>
