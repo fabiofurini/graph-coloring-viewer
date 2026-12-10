@@ -342,7 +342,7 @@ textarea{background:var(--paper);border:1px solid #cecec3;border-radius:4px;padd
 .z-sets li.gone .z-rc{color:var(--red)}
 .z-zero{font-family:var(--sans);font-size:11px;font-weight:700;fill:#77796f}
 .z-empty{font-family:var(--serif);font-size:15px;fill:var(--red);text-anchor:middle}
-.zdd{width:100%;max-height:640px}
+.zdd{width:100%;max-height:780px}
 @media(max-width:560px){.z-sets.two{grid-template-columns:1fr}}
 @media(max-width:560px){.z-ctl .seg button{padding:7px 8px;font-size:12px}.z-ctl .k5-size{margin-left:0}}
 .fam-back{display:inline-block;margin-bottom:6px}

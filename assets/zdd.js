@@ -76,7 +76,7 @@
 
   // layered layout: rows are the vertices, nodes in a row ordered by the barycenter of their parents
   function layout(Z, n, fixed) {
-    const W = 420, top = 34, dy = fixed ? 1.6 * 52 : Math.min(66, 430 / n), pos = {};
+    const W = 420, top = 34, dy = fixed ? 1.6 * 52 : Math.min(83.2, 640 / n), pos = {};
     const rowY = v => top + (v - 1) * dy, yT = rowY(n + 1);
     if (Z.root < 2) return {W, H: yT + 40, pos, rowY, dy};
     if (fixed && Z.nodes.slice(2).every(nd => nd.key in fixed)) {
@@ -96,7 +96,7 @@
     const kids = {}; for (const u of ids) kids[u] = [[Z.nodes[u].hi, -1], [Z.nodes[u].lo, 1]].filter(([w]) => w >= 2);
     const place = r => {
       r.sort((a, b) => pos[a][0] - pos[b][0] || order.get(a) - order.get(b));
-      const gap = 88, mean = r.reduce((s, u) => s + pos[u][0], 0) / r.length;
+      const gap = 112, mean = r.reduce((s, u) => s + pos[u][0], 0) / r.length;
       for (let i = 1; i < r.length; i++) pos[r[i]][0] = Math.max(pos[r[i]][0], pos[r[i - 1]][0] + gap);
       const shift = mean - r.reduce((s, u) => s + pos[u][0], 0) / r.length;
       for (const u of r) pos[u][0] += shift;
@@ -118,14 +118,14 @@
     };
     let best = null;
     for (let it = 0; it < 8; it++) {
-      if (it % 2 === 0) for (const v of levels) { for (const u of rows[v]) if (par[u]) pos[u][0] = par[u].reduce((s, [p, side]) => s + pos[p][0] + side * 52, 0) / par[u].length; place(rows[v]); }
-      else for (const v of levels.slice().reverse()) { for (const u of rows[v]) if (kids[u].length) pos[u][0] = kids[u].reduce((s, [w, side]) => s + pos[w][0] - side * 52, 0) / kids[u].length; place(rows[v]); }
+      if (it % 2 === 0) for (const v of levels) { for (const u of rows[v]) if (par[u]) pos[u][0] = par[u].reduce((s, [p, side]) => s + pos[p][0] + side * 64, 0) / par[u].length; place(rows[v]); }
+      else for (const v of levels.slice().reverse()) { for (const u of rows[v]) if (kids[u].length) pos[u][0] = kids[u].reduce((s, [w, side]) => s + pos[w][0] - side * 64, 0) / kids[u].length; place(rows[v]); }
       setOne();
       const c = cross();
       if (!best || c < best.c) best = {c, p: Object.fromEntries(Object.entries(pos).map(([k, v]) => [k, v.slice()]))};
     }
     for (const k in best.p) pos[k] = best.p[k];
-    pos[1][0] = Math.max(44, Math.min(W - 116, pos[1][0] - 36)); pos[0] = [pos[1][0] + 72, yT];
+    pos[1][0] = Math.max(44, Math.min(W - 148, pos[1][0] - 52)); pos[0] = [pos[1][0] + 104, yT];
     return {W, H: yT + 40, pos, rowY, dy};
   }
 
@@ -206,7 +206,7 @@
       + (nk === 0 ? ` <span class="z-proof">No set survives: no coloring with ${st.tau} color${st.tau > 1 ? 's' : ''} exists, so χ &gt; ${st.tau}.</span>` : '');
     // sets
     $('zSets').innerHTML = sets.map((m, i) => `<li data-i="${i}" class="${keep[i] ? '' : 'gone'}" tabindex="0"><span class="z-sn">S<sub>${i + 1}</sub></span><span class="z-sv">{${bits(m, g.n).map(vs).join(', ')}}</span><span class="z-rc">reduced cost ${fq(rc[i])}${keep[i] ? '' : ' · removed'}</span></li>`).join('');
-    $('zSets').classList.toggle('two', sets.length > 8);
+    $('zSets').classList.toggle('two', sets.length > 10);
     // diagram
     const D = $('zD'); D.replaceChildren(); D.setAttribute('viewBox', `0 0 ${W} ${H}`);
     const defs = el('defs', {}, D), mk = el('marker', {id: 'zar', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse'}, defs);
@@ -217,10 +217,17 @@
     }
     const ids = Object.keys(pos).map(Number).filter(u => u >= 2), centers = ids.map(u => pos[u]);
     const A = el('g', {}, D);
+    // arcs into a terminal end at distinct points of its top side, ordered by the position of their tail
+    const land = {};
+    if (!g.fixed) for (const t of [0, 1]) {
+      const inc = []; for (const u of ids) for (const kind of ['hi', 'lo']) if (Z.nodes[u][kind] === t) inc.push([u, kind]);
+      inc.sort((a, b) => pos[a[0]][0] - pos[b[0]][0] || pos[a[0]][1] - pos[b[0]][1]);
+      inc.forEach(([u, kind], j) => land[u + kind] = [pos[t][0] + (inc.length > 1 ? (j / (inc.length - 1) - .5) * 20 : 0), pos[t][1]]);
+    }
     for (const u of ids) {
       const nd = Z.nodes[u], p = pos[u];
       for (const [w, kind] of [[nd.hi, 'hi'], [nd.lo, 'lo']]) {
-        const q = pos[w], others = centers.concat([pos[0], pos[1]]).filter(c => c !== p && c !== q);
+        const q = land[u + kind] || pos[w], others = centers.concat([pos[0], pos[1]]).filter(c => c !== p && c !== pos[w]);
         const cu = SP.map ? SP.map[u] : u, bend = cu !== undefined && g.bends ? (g.bends[`${Zc.nodes[cu].key}:${kind}:${w < 2 ? w : 'n'}`] ?? 0) : undefined;
         el('path', {class: `z-arc z-${kind}`, 'data-a': u + kind, d: arcPath(p, q, others, w < 2 ? 14 : 16, bend), 'marker-end': 'url(#zar)'}, A);
       }
