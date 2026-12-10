@@ -217,3 +217,10 @@ details.help code{font-size:13px}
 .hero-art figcaption a{text-decoration:underline;text-underline-offset:3px;color:var(--red)}
 .cards:empty{min-height:120px}
 textarea{background:var(--paper);border:1px solid #cecec3;border-radius:4px;padding:8px;color:var(--ink)}
+
+/* authors under the page title */
+.hero-authors{font-family:var(--serif);font-size:19px;line-height:1.5;color:var(--ink);margin:18px 0 22px}
+.hero-authors a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+@media(max-width:760px){.hero-authors{font-size:17px}}
+.project .eyebrow{color:var(--red);font-size:12px;line-height:1.5}
+.site-footer a.author{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
