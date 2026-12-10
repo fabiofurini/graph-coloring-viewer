@@ -314,3 +314,5 @@ textarea{background:var(--paper);border:1px solid #cecec3;border-radius:4px;padd
 .snap-n{font-size:12.5px;line-height:1.6;color:var(--muted);margin:10px 0 0;border-top:1px solid var(--line);padding-top:10px}
 .snap-n a{color:var(--red);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 @media(max-width:640px){.snap-t{min-width:0}.snap-t thead{display:none}.snap-t tr,.snap-t td{display:block}.snap-t td{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding:7px 4px}.snap-t td::before{content:attr(data-l);font-size:12px;color:var(--muted)}.snap-t td:first-child{font-weight:600}.snap-t td:first-child::before{content:none}}
+.snap-fn{border-top:0;padding-top:0;margin-top:4px}
+.snap-t sup{font-size:10px;color:var(--muted);margin-left:1px}
