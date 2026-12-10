@@ -224,3 +224,64 @@ textarea{background:var(--paper);border:1px solid #cecec3;border-radius:4px;padd
 @media(max-width:760px){.hero-authors{font-size:17px}}
 .project .eyebrow{color:var(--red);font-size:12px;line-height:1.5}
 .site-footer a.author{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+
+/* Home page in the CliMax layout (December 2026): hero list, figure switches, ZDD example */
+.hero h1.hero-title{font-size:clamp(40px,4.4vw,62px)}
+.hero-sub{font-family:var(--serif);font-size:21px;line-height:1.5;color:var(--ink);max-width:540px;margin:20px 0 0}
+.hero-parts{list-style:none;padding:0;margin:18px 0 0;max-width:540px;display:grid;gap:7px}
+.hero-parts li{font-size:15.5px;line-height:1.6;color:var(--muted);padding-left:16px;position:relative}
+.hero-parts li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--red)}
+.hero-parts strong{color:var(--ink);font-weight:600}
+.hero-parts+.hero-actions{margin-top:28px}
+@media(max-width:760px){.hero-sub{font-size:19px}}
+.seg{display:inline-flex;border:1px solid #cecec3;border-radius:4px;overflow:hidden;background:var(--paper);min-height:40px}
+.seg button{border:0;background:var(--paper);padding:7px 12px;font-size:13px;color:var(--muted);border-right:1px solid #e1dfd6}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--red-soft);color:var(--red)}
+.k5-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.k5-size{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.k5-result{font-family:var(--serif);font-size:20px;color:var(--red);text-align:center;margin:16px 0 14px}
+.kedge{stroke:var(--red);stroke-width:3.4;stroke-linecap:round}
+.hero-art g.vtx{stroke:none}
+.hero-art g.vtx circle{stroke:var(--ink);stroke-width:1.4;transition:fill .2s,opacity .2s}
+.hero-art g.vtx text{font-family:var(--sans);font-size:12px;font-weight:600;fill:#fff;text-anchor:middle;pointer-events:none}
+.hero-art g.vtx.dim circle{fill:var(--paper);stroke:#a9a69a}
+.hero-art g.vtx.dim text{fill:#55594f}
+.hero-art g.vtx.hot circle{fill:var(--red);stroke:#7d2236}
+.hero-art svg[data-p=set] line.edge,.hero-art svg[data-p=cli] line.edge{stroke:#d6d3c7}
+.sh-head{max-width:820px}
+.sh-head h2{margin-bottom:18px}
+.sh-head p:not(.eyebrow){font-size:17px;line-height:1.8;color:var(--muted)}
+.zfig{margin:34px 0 56px;border:1px solid var(--line);background:var(--paper);padding:18px 22px}
+.zfig-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:30px;align-items:center}
+.zfig figcaption{display:flex;gap:14px;font-size:13.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin-top:8px;line-height:1.7}
+.zg{width:100%;max-width:260px;margin:0 auto}
+.zg-v circle{fill:var(--paper);stroke:var(--ink);stroke-width:1.4;transition:fill .2s}
+.zg-v text,.z-node text{font-family:var(--serif);font-size:14px;text-anchor:middle;fill:var(--ink);pointer-events:none}
+.zg-v .sub,.z-node .sub{font-size:10px}
+.zg-v.on circle{fill:var(--red)}
+.zg-v.on text{fill:#fff}
+.z-pi{font-family:var(--mono);font-size:12px;letter-spacing:.03em;color:var(--muted);text-align:center;margin:8px 0 12px}
+.z-sets{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.z-sets li{display:flex;align-items:baseline;gap:12px;padding:6px 10px;border:1px solid var(--line);border-radius:4px;font-family:var(--serif);font-size:16px;cursor:default;transition:background .2s,opacity .2s}
+.z-sets li.on{background:var(--red-soft);border-color:#d9a9b3}
+.z-sn{color:var(--red);min-width:24px}
+.z-rc{margin-left:auto;font-family:var(--sans);font-size:12px;color:var(--muted)}
+.zfig[data-z=r] .z-sets li[data-s=S3],.zfig[data-z=r] .z-sets li[data-s=S4]{opacity:.45;text-decoration:line-through}
+.zdd{width:100%;max-width:420px;margin:0 auto}
+.z-layer{stroke:#e3e0d6;stroke-dasharray:3 4;stroke-width:1}
+.z-ll{font-family:var(--serif);font-size:12px;fill:#9a978b}
+.z-arc{fill:none;stroke:#77796f;stroke-width:1.5;transition:stroke .2s,opacity .25s}
+.z-lo{stroke-dasharray:5 4}
+.z-arc.on{stroke:var(--red);stroke-width:2.6}
+.z-node circle{fill:var(--paper);stroke:var(--ink);stroke-width:1.4;transition:fill .2s,opacity .25s}
+.z-node.on circle{fill:var(--red-soft);stroke:var(--red)}
+.z-name{font-family:var(--sans)!important;font-size:11px!important;fill:#9a978b!important;text-anchor:end!important}
+.z-term rect{fill:#f1efe7;stroke:var(--ink);stroke-width:1.4}
+.z-term text{font-family:var(--sans);font-size:14px;font-weight:700;text-anchor:middle;fill:var(--ink)}
+.z-term.on rect{fill:var(--red-soft);stroke:var(--red)}
+.zfig[data-z=c] .z-r,.zfig[data-z=r] .z-c{opacity:0;pointer-events:none}
+@media(max-width:860px){.zfig-grid{grid-template-columns:1fr}.zfig{padding:14px}}
+.project a.inline{color:var(--red);text-decoration:underline;text-underline-offset:3px}
+.zfig .fig-no{white-space:nowrap}
+.zfig .fig-no{margin-right:6px;flex-shrink:0}

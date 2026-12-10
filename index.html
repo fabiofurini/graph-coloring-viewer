@@ -3,69 +3,88 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BPCOL+ — optimal graph colorings</title>
-<meta name="description" content="Optimal colorings of the DIMACS graph coloring instances solved by the branch-and-price algorithm BPCOL+, with an online viewer that checks every edge.">
+<title>BPCOL+ — Exact Graph Coloring by Branch-and-Price</title>
+<meta name="description" content="BPCOL+: an exact branch-and-price algorithm for graph coloring that prices on a reduced zero-suppressed decision diagram. The method, the optimal colorings of the DIMACS instances it solves, a viewer that checks every coloring in the browser, and the paper.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=202612101500">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="index.html"><img src="assets/favicon.svg" width="30" height="30" alt="">BPCOL+ colorings<span>Exact graph coloring</span></a>
+    <a class="brand" href="index.html"><img src="assets/favicon.svg" width="30" height="30" alt="">BPCOL+<span>Exact graph coloring</span></a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav id="nav" aria-label="Main">
-      <a href="index.html#method">Method</a>
+      <a href="#method">Method</a>
       <a href="gallery.html">Gallery</a>
       <a href="viewer.html">Viewer</a>
-      <a href="index.html#paper">Paper</a>
-      <a class="nav-box" href="https://arxiv.org/abs/2606.08356">arXiv<span>↗</span></a>
+      <a href="https://arxiv.org/abs/2606.08356" rel="noopener">arXiv ↗</a>
+      <a class="nav-box" href="#paper">Paper and code<span>→</span></a>
     </nav>
   </div>
 </header>
 <main id="main">
 <section class="wrap hero">
   <div>
-    <p class="eyebrow"><span class="tiny-dot"></span>Graph coloring · Branch-and-price</p>
-    <h1>Coloring graphs, <em>exactly.</em></h1>
+    <p class="eyebrow"><span class="tiny-dot"></span>Exact optimisation · Graph coloring · Branch-and-price</p>
+    <h1 class="hero-title">BPCOL+ — <em>Exact</em> Graph Coloring by Branch-and-Price</h1>
     <p class="hero-authors">Mingming Zheng, <a href="https://www.hbku.edu.qa/en/node/24541" rel="noopener">Roberto Baldacci</a>, <a href="https://fabiofurini.github.io/" rel="noopener">Fabio Furini</a>, <a href="https://cm.hust.edu.cn/info/1774/24559.htm" rel="noopener">Qinghua Wu</a></p>
-    <p class="hero-q">How few colors does a graph need, so that no edge joins two vertices of the same color?</p>
-    <p class="hero-lead">The minimum is the chromatic number χ. BPCOL+ is an exact algorithm that finds a coloring with χ colors and proves that no coloring with fewer exists. This site collects the optimal colorings of the DIMACS benchmark instances that BPCOL+ solves, and lets you inspect and check each of them.</p>
-    <div class="callout">
-      <p class="label">Proved optimal</p>
-      <p>BPCOL+ solves <strong>96 of the 137 DIMACS instances</strong> within one hour and proves optimality for <strong>4,641 of 5,000</strong> Erdős–Rényi graphs.</p>
-      <p class="src">Source: <a href="https://arxiv.org/abs/2606.08356">Zheng, Baldacci, Furini and Wu (2026), arXiv:2606.08356</a></p>
-    </div>
+    <p class="hero-sub">BPCOL+ colors a graph with the minimum number of colors, the chromatic number χ, and proves that no coloring with fewer colors exists.</p>
+    <ul class="hero-parts">
+      <li><strong>Bounds at the root</strong>: a maximum clique and a Mycielski bound from below, the MMT heuristic from above.</li>
+      <li><strong>Column generation</strong> on a set-covering formulation, whose columns are the stable sets of the graph.</li>
+      <li><strong>A reduced ZDD</strong> for the pricing, built directly with only the stable sets that can belong to a better coloring.</li>
+      <li><strong>Safe bounds</strong>, computed with integer-scaled dual values, so that a node is closed only when its bound is valid.</li>
+    </ul>
     <div class="hero-actions">
-      <a class="button primary" href="gallery.html">Browse the colorings <span>→</span></a>
-      <a class="text-link" href="viewer.html">Open the viewer <span>→</span></a>
+      <a class="button primary" href="#paper">Paper and code <span>→</span></a>
+      <a class="button secondary" href="#method">Method <span>→</span></a>
+      <a class="text-link" href="gallery.html">Colorings <span>→</span></a>
     </div>
   </div>
   <figure class="hero-art">
-    <div class="art-label"><span>Grötzsch graph</span><span>11 vertices · 20 edges</span></div>
-    <div class="orbit"><svg viewBox="0 0 500 490" role="img" aria-labelledby="figt"><title id="figt">The Grötzsch graph (myciel3) with an optimal coloring: 11 vertices, 20 edges, 4 colors</title><line class="edge" x1="250.0" y1="55.0" x2="430.7" y2="186.3"/><line class="edge" x1="250.0" y1="55.0" x2="69.3" y2="186.3"/><line class="edge" x1="250.0" y1="55.0" x2="340.4" y2="215.6"/><line class="edge" x1="250.0" y1="55.0" x2="159.6" y2="215.6"/><line class="edge" x1="430.7" y1="186.3" x2="361.7" y2="398.7"/><line class="edge" x1="430.7" y1="186.3" x2="250.0" y2="150.0"/><line class="edge" x1="430.7" y1="186.3" x2="305.8" y2="321.9"/><line class="edge" x1="361.7" y1="398.7" x2="138.3" y2="398.7"/><line class="edge" x1="361.7" y1="398.7" x2="340.4" y2="215.6"/><line class="edge" x1="361.7" y1="398.7" x2="194.2" y2="321.9"/><line class="edge" x1="69.3" y1="186.3" x2="138.3" y2="398.7"/><line class="edge" x1="69.3" y1="186.3" x2="250.0" y2="150.0"/><line class="edge" x1="69.3" y1="186.3" x2="194.2" y2="321.9"/><line class="edge" x1="138.3" y1="398.7" x2="305.8" y2="321.9"/><line class="edge" x1="138.3" y1="398.7" x2="159.6" y2="215.6"/><line class="edge" x1="250.0" y1="150.0" x2="250.0" y2="245.0"/><line class="edge" x1="340.4" y1="215.6" x2="250.0" y2="245.0"/><line class="edge" x1="305.8" y1="321.9" x2="250.0" y2="245.0"/><line class="edge" x1="159.6" y1="215.6" x2="250.0" y2="245.0"/><line class="edge" x1="194.2" y1="321.9" x2="250.0" y2="245.0"/><circle class="vtx" style="animation-delay:0.00s" cx="250.0" cy="55.0" r="15" fill="#c08a2e"><title>vertex 1, color 2</title></circle><circle class="vtx" style="animation-delay:0.05s" cx="430.7" cy="186.3" r="15" fill="#416b91"><title>vertex 2, color 1</title></circle><circle class="vtx" style="animation-delay:0.10s" cx="361.7" cy="398.7" r="15" fill="#c08a2e"><title>vertex 3, color 2</title></circle><circle class="vtx" style="animation-delay:0.15s" cx="69.3" cy="186.3" r="15" fill="#3a6651"><title>vertex 4, color 3</title></circle><circle class="vtx" style="animation-delay:0.20s" cx="138.3" cy="398.7" r="15" fill="#416b91"><title>vertex 5, color 1</title></circle><circle class="vtx" style="animation-delay:0.25s" cx="250.0" cy="150.0" r="15" fill="#c08a2e"><title>vertex 6, color 2</title></circle><circle class="vtx" style="animation-delay:0.30s" cx="340.4" cy="215.6" r="15" fill="#3a6651"><title>vertex 7, color 3</title></circle><circle class="vtx" style="animation-delay:0.35s" cx="305.8" cy="321.9" r="15" fill="#c08a2e"><title>vertex 8, color 2</title></circle><circle class="vtx" style="animation-delay:0.40s" cx="159.6" cy="215.6" r="15" fill="#3a6651"><title>vertex 9, color 3</title></circle><circle class="vtx" style="animation-delay:0.45s" cx="194.2" cy="321.9" r="15" fill="#8e5a9e"><title>vertex 10, color 4</title></circle><circle class="vtx" style="animation-delay:0.50s" cx="250.0" cy="245.0" r="15" fill="#416b91"><title>vertex 11, color 1</title></circle></svg><div class="stamp"><strong>χ = 4</strong><span>proved optimal</span></div></div>
-    <figcaption><span class="fig-no">FIG. 01</span><span>The smallest triangle-free graph that needs four colors (instance <a href="viewer.html?instance=myciel3">myciel3</a>). Its largest clique has two vertices, yet three colors are not enough.</span><span class="formula">ω = 2 &lt; χ = 4</span></figcaption>
+    <div class="k5-row"><div class="k5-switch seg" id="heroView" role="group" aria-label="What the figure shows"><button type="button" data-p="col" aria-pressed="true">Coloring</button><button type="button" data-p="set" aria-pressed="false">A stable set</button><button type="button" data-p="cli" aria-pressed="false">A largest clique</button></div><span class="k5-size">Grötzsch graph · 11 vertices · 20 edges</span></div>
+    <div class="orbit"><svg viewBox="0 30 500 410" role="img" aria-labelledby="figt"><title id="figt">The Grötzsch graph (myciel3): 11 vertices, 20 edges, an optimal coloring with 4 colors</title><line class="edge" data-e="1-2" x1="250.0" y1="55.0" x2="430.7" y2="186.3"/><line class="edge" data-e="1-4" x1="250.0" y1="55.0" x2="69.3" y2="186.3"/><line class="edge" data-e="1-7" x1="250.0" y1="55.0" x2="340.4" y2="215.6"/><line class="edge" data-e="1-9" x1="250.0" y1="55.0" x2="159.6" y2="215.6"/><line class="edge" data-e="2-3" x1="430.7" y1="186.3" x2="361.7" y2="398.7"/><line class="edge" data-e="2-6" x1="430.7" y1="186.3" x2="250.0" y2="150.0"/><line class="edge" data-e="2-8" x1="430.7" y1="186.3" x2="305.8" y2="321.9"/><line class="edge" data-e="3-5" x1="361.7" y1="398.7" x2="138.3" y2="398.7"/><line class="edge" data-e="3-7" x1="361.7" y1="398.7" x2="340.4" y2="215.6"/><line class="edge" data-e="3-10" x1="361.7" y1="398.7" x2="194.2" y2="321.9"/><line class="edge" data-e="4-5" x1="69.3" y1="186.3" x2="138.3" y2="398.7"/><line class="edge" data-e="4-6" x1="69.3" y1="186.3" x2="250.0" y2="150.0"/><line class="edge" data-e="4-10" x1="69.3" y1="186.3" x2="194.2" y2="321.9"/><line class="edge" data-e="5-8" x1="138.3" y1="398.7" x2="305.8" y2="321.9"/><line class="edge" data-e="5-9" x1="138.3" y1="398.7" x2="159.6" y2="215.6"/><line class="edge" data-e="6-11" x1="250.0" y1="150.0" x2="250.0" y2="245.0"/><line class="edge" data-e="7-11" x1="340.4" y1="215.6" x2="250.0" y2="245.0"/><line class="edge" data-e="8-11" x1="305.8" y1="321.9" x2="250.0" y2="245.0"/><line class="edge" data-e="9-11" x1="159.6" y1="215.6" x2="250.0" y2="245.0"/><line class="edge" data-e="10-11" x1="194.2" y1="321.9" x2="250.0" y2="245.0"/><g class="vtx" data-v="1" data-c="2" style="animation-delay:0.00s"><circle cx="250.0" cy="55.0" r="15" fill="#c08a2e"><title>vertex 1, color 2</title></circle><text x="250.0" y="59.3">1</text></g><g class="vtx" data-v="2" data-c="1" style="animation-delay:0.05s"><circle cx="430.7" cy="186.3" r="15" fill="#416b91"><title>vertex 2, color 1</title></circle><text x="430.7" y="190.6">2</text></g><g class="vtx" data-v="3" data-c="2" style="animation-delay:0.10s"><circle cx="361.7" cy="398.7" r="15" fill="#c08a2e"><title>vertex 3, color 2</title></circle><text x="361.7" y="403.0">3</text></g><g class="vtx" data-v="4" data-c="3" style="animation-delay:0.15s"><circle cx="69.3" cy="186.3" r="15" fill="#3a6651"><title>vertex 4, color 3</title></circle><text x="69.3" y="190.6">4</text></g><g class="vtx" data-v="5" data-c="1" style="animation-delay:0.20s"><circle cx="138.3" cy="398.7" r="15" fill="#416b91"><title>vertex 5, color 1</title></circle><text x="138.3" y="403.0">5</text></g><g class="vtx" data-v="6" data-c="2" style="animation-delay:0.25s"><circle cx="250.0" cy="150.0" r="15" fill="#c08a2e"><title>vertex 6, color 2</title></circle><text x="250.0" y="154.3">6</text></g><g class="vtx" data-v="7" data-c="3" style="animation-delay:0.30s"><circle cx="340.4" cy="215.6" r="15" fill="#3a6651"><title>vertex 7, color 3</title></circle><text x="340.4" y="219.9">7</text></g><g class="vtx" data-v="8" data-c="2" style="animation-delay:0.35s"><circle cx="305.8" cy="321.9" r="15" fill="#c08a2e"><title>vertex 8, color 2</title></circle><text x="305.8" y="326.2">8</text></g><g class="vtx" data-v="9" data-c="3" style="animation-delay:0.40s"><circle cx="159.6" cy="215.6" r="15" fill="#3a6651"><title>vertex 9, color 3</title></circle><text x="159.6" y="219.9">9</text></g><g class="vtx" data-v="10" data-c="4" style="animation-delay:0.45s"><circle cx="194.2" cy="321.9" r="15" fill="#8e5a9e"><title>vertex 10, color 4</title></circle><text x="194.2" y="326.2">10</text></g><g class="vtx" data-v="11" data-c="1" style="animation-delay:0.50s"><circle cx="250.0" cy="245.0" r="15" fill="#416b91"><title>vertex 11, color 1</title></circle><text x="250.0" y="249.3">11</text></g></svg></div><p class="k5-result" id="heroStamp">χ = 4 · proved optimal</p>
+    <figcaption><span class="fig-no">FIG. 01</span><span id="heroCap"></span></figcaption>
   </figure>
 </section>
 
 <div class="strip">
   <div class="wrap strip-inner">
     <span class="strip-intro">In the paper</span>
-    <div><strong>96 / 137</strong><span>DIMACS instances solved within one hour</span></div>
+    <div><strong>96 / 137</strong><span>DIMACS instances solved to optimality within one hour</span></div>
     <div><strong>4,641</strong><span>of 5,000 Erdős–Rényi graphs proved optimal</span></div>
-    <div><strong>81</strong><span>optimal colorings on this site, checked on every edge</span></div>
+    <div><strong>81</strong><span>optimal colorings on this site, each checkable in the browser</span></div>
     <a href="gallery.html">See the gallery →</a>
   </div>
 </div>
 
 <section class="wrap section" id="method">
-  <div class="section-head">
-    <div><p class="eyebrow">01 / Method</p><h2>Branch-and-price, with a <em>smaller</em> pricing diagram.</h2></div>
-    <p>A coloring is a partition of the vertices into stable sets. BPCOL+ chooses these sets by column generation, and finds new ones on a zero-suppressed decision diagram (ZDD) that encodes the maximal stable sets of the graph.</p>
+  <div class="sh-head">
+    <p class="eyebrow">01 / Method</p>
+    <h2>Price on a <em>smaller</em> diagram</h2>
+    <p>A coloring is a partition of the vertices into stable sets. BPCOL+ chooses these sets by column generation, and finds new ones on a zero-suppressed decision diagram (ZDD) that encodes the maximal stable sets of the graph. With the dual vectors of the root node, the ZDD is built directly without the stable sets that cannot belong to a coloring better than the best one known, instead of being built in full and reduced afterwards.</p>
   </div>
+  <figure class="zfig">
+    <div class="k5-row"><div class="k5-switch seg" id="zddView" role="group" aria-label="Which diagram"><button type="button" data-z="c" aria-pressed="true">Complete ZDD</button><button type="button" data-z="r" aria-pressed="false">Reduced ZDD</button></div><span class="k5-size" id="zddSize">7 nodes · 14 arcs</span></div>
+    <div class="zfig-grid">
+      <div class="zfig-left">
+        <svg class="zg" viewBox="0 0 220 200" role="img" aria-labelledby="zgt"><title id="zgt">The example graph: the cycle v1 v2 v3 v4 v5 v6 with the chord v1 v4</title><line class="edge" x1="32.0" y1="100.0" x2="71.0" y2="32.5"/><line class="edge" x1="71.0" y1="32.5" x2="149.0" y2="32.5"/><line class="edge" x1="149.0" y1="32.5" x2="188.0" y2="100.0"/><line class="edge" x1="188.0" y1="100.0" x2="149.0" y2="167.5"/><line class="edge" x1="149.0" y1="167.5" x2="71.0" y2="167.5"/><line class="edge" x1="71.0" y1="167.5" x2="32.0" y2="100.0"/><line class="edge" x1="32.0" y1="100.0" x2="188.0" y2="100.0"/><g class="zg-v" data-v="2"><circle cx="71.0" cy="32.5" r="15"/><text x="71.0" y="37.0">v<tspan class="sub" dy="3">2</tspan></text></g><g class="zg-v" data-v="3"><circle cx="149.0" cy="32.5" r="15"/><text x="149.0" y="37.0">v<tspan class="sub" dy="3">3</tspan></text></g><g class="zg-v" data-v="4"><circle cx="188.0" cy="100.0" r="15"/><text x="188.0" y="104.5">v<tspan class="sub" dy="3">4</tspan></text></g><g class="zg-v" data-v="5"><circle cx="149.0" cy="167.5" r="15"/><text x="149.0" y="172.0">v<tspan class="sub" dy="3">5</tspan></text></g><g class="zg-v" data-v="6"><circle cx="71.0" cy="167.5" r="15"/><text x="71.0" y="172.0">v<tspan class="sub" dy="3">6</tspan></text></g><g class="zg-v" data-v="1"><circle cx="32.0" cy="100.0" r="15"/><text x="32.0" y="104.5">v<tspan class="sub" dy="3">1</tspan></text></g></svg>
+        <p class="z-pi">Dual values π = (1, 0, 0, 1, 0, 0) · target: 2 colors</p>
+        <ul class="z-sets" id="zSets">
+          <li data-s="S1"><span class="z-sn">S<sub>1</sub></span><span class="z-sv">{v<sub>1</sub>, v<sub>3</sub>, v<sub>5</sub>}</span><span class="z-rc">reduced cost 0</span></li>
+          <li data-s="S2"><span class="z-sn">S<sub>2</sub></span><span class="z-sv">{v<sub>2</sub>, v<sub>4</sub>, v<sub>6</sub>}</span><span class="z-rc">reduced cost 0</span></li>
+          <li data-s="S3"><span class="z-sn">S<sub>3</sub></span><span class="z-sv">{v<sub>2</sub>, v<sub>5</sub>}</span><span class="z-rc">reduced cost 1</span></li>
+          <li data-s="S4"><span class="z-sn">S<sub>4</sub></span><span class="z-sv">{v<sub>3</sub>, v<sub>6</sub>}</span><span class="z-rc">reduced cost 1</span></li>
+        </ul>
+      </div>
+      <div class="zfig-right"><svg class="zdd" viewBox="0 0 420 560" role="img" aria-labelledby="zddt"><title id="zddt">Zero-suppressed decision diagram of the maximal stable sets of the example graph: solid arcs include the vertex, dashed arcs exclude it</title><defs><marker id="zar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="context-stroke"/></marker></defs><line class="z-layer" x1="30" y1="67.6" x2="410" y2="67.6"/><text class="z-ll" x="8" y="30.0">v1</text><line class="z-layer" x1="30" y1="150.8" x2="410" y2="150.8"/><text class="z-ll" x="8" y="113.2">v2</text><line class="z-layer" x1="30" y1="234.0" x2="410" y2="234.0"/><text class="z-ll" x="8" y="196.4">v3</text><line class="z-layer" x1="30" y1="317.2" x2="410" y2="317.2"/><text class="z-ll" x="8" y="279.6">v4</text><line class="z-layer" x1="30" y1="400.4" x2="410" y2="400.4"/><text class="z-ll" x="8" y="362.8">v5</text><line class="z-layer" x1="30" y1="483.6" x2="410" y2="483.6"/><text class="z-ll" x="8" y="446.0">v6</text><path class="z-arc z-hi z-both" data-sets="S1" d="M238.7,37.7 Q181.7,109.2 125.4,179.9" marker-end="url(#zar)"/><path class="z-arc z-lo z-both" data-sets="S2 S3 S4" d="M257.4,37.7 Q281.3,67.6 304.6,96.7" marker-end="url(#zar)"/><path class="z-arc z-hi z-both" data-sets="S2 S3" d="M309.0,123.1 Q281.3,192.4 253.9,260.7" marker-end="url(#zar)"/><path class="z-arc z-lo z-c" data-sets="S4" d="M323.9,120.9 Q347.6,150.8 370.7,179.9" marker-end="url(#zar)"/><path class="z-arc z-lo z-r" data-sets="" d="M303.5,119.3 Q85.8,317.2 304.2,515.8" marker-end="url(#zar)"/><path class="z-arc z-hi z-both" data-sets="S1" d="M115.4,207.4 Q115.4,275.6 115.4,342.8" marker-end="url(#zar)"/><path class="z-arc z-lo z-both" data-sets="" d="M128.0,200.5 Q298.2,309.0 313.5,511.2" marker-end="url(#zar)"/><path class="z-arc z-hi z-c" data-sets="S4" d="M376.8,206.9 Q347.6,317.2 318.7,426.5" marker-end="url(#zar)"/><path class="z-arc z-lo z-c" data-sets="" d="M371.4,204.3 Q264.4,342.3 310.9,511.7" marker-end="url(#zar)"/><path class="z-arc z-hi z-both" data-sets="S2" d="M253.6,289.5 Q281.3,358.8 308.6,427.1" marker-end="url(#zar)"/><path class="z-arc z-lo z-c" data-sets="S3" d="M235.3,283.6 Q181.7,317.2 129.0,350.3" marker-end="url(#zar)"/><path class="z-arc z-lo z-r" data-sets="" d="M257.0,287.6 Q331.2,387.1 316.2,511.3" marker-end="url(#zar)"/><path class="z-arc z-hi z-both" data-sets="S1 S3" d="M125.3,370.0 Q179.6,431.4 200.3,511.6" marker-end="url(#zar)"/><path class="z-arc z-lo z-both" data-sets="" d="M129.7,363.5 Q248.3,402.2 307.9,512.9" marker-end="url(#zar)"/><path class="z-arc z-hi z-both" data-sets="S2 S4" d="M302.6,451.0 Q259.2,483.6 215.0,516.8" marker-end="url(#zar)"/><path class="z-arc z-lo z-both" data-sets="" d="M314.6,457.0 Q314.6,483.6 314.6,511.2" marker-end="url(#zar)"/><g class="z-node z-both" data-sets="S1 S2 S3 S4"><circle cx="248.0" cy="26.0" r="15"/><text x="248.0" y="30.5">v<tspan class="sub" dy="3">1</tspan></text><text class="z-name" x="227.0" y="30.0">r</text></g><g class="z-node z-both" data-sets="S2 S3 S4"><circle cx="314.6" cy="109.2" r="15"/><text x="314.6" y="113.7">v<tspan class="sub" dy="3">2</tspan></text><text class="z-name" x="293.6" y="113.2">f</text></g><g class="z-node z-both" data-sets="S1"><circle cx="115.4" cy="192.4" r="15"/><text x="115.4" y="196.9">v<tspan class="sub" dy="3">3</tspan></text><text class="z-name" x="94.4" y="196.4">b</text></g><g class="z-node z-c" data-sets="S4"><circle cx="380.6" cy="192.4" r="15"/><text x="380.6" y="196.9">v<tspan class="sub" dy="3">3</tspan></text><text class="z-name" x="359.6" y="196.4">e</text></g><g class="z-node z-both" data-sets="S2 S3"><circle cx="248.0" cy="275.6" r="15"/><text x="248.0" y="280.1">v<tspan class="sub" dy="3">4</tspan></text><text class="z-name" x="227.0" y="279.6">d</text></g><g class="z-node z-both" data-sets="S1 S3"><circle cx="115.4" cy="358.8" r="15"/><text x="115.4" y="363.3">v<tspan class="sub" dy="3">5</tspan></text><text class="z-name" x="94.4" y="362.8">a</text></g><g class="z-node z-both" data-sets="S2 S4"><circle cx="314.6" cy="442.0" r="15"/><text x="314.6" y="446.5">v<tspan class="sub" dy="3">6</tspan></text><text class="z-name" x="293.6" y="446.0">c</text></g><g class="z-term" data-t="1"><rect x="190.8" y="512.2" width="26" height="26" rx="3"/><text x="203.8" y="530.2">1</text></g><g class="z-term" data-t="0"><rect x="301.6" y="512.2" width="26" height="26" rx="3"/><text x="314.6" y="530.2">0</text></g></svg></div>
+    </div>
+    <figcaption><span class="fig-no">FIG. 02</span><span id="zddCap"></span></figcaption>
+  </figure>
   <div class="steps">
     <div><span class="step-no">STEP 01</span><h3>Bounds at the root</h3><p>A maximum clique computed with CliSAT and a Mycielski bound give a lower bound; the MMT heuristic gives a first coloring. Column generation, with a heuristic and an exact pricer, solves the linear relaxation.</p></div>
-    <div><span class="step-no">STEP 02</span><h3>A reduced ZDD</h3><p>A dual formulation produces dual vectors at the root node. With them, the ZDD is built directly with only the stable sets that can belong to a coloring better than the best one known, instead of being built in full and reduced afterwards.</p></div>
+    <div><span class="step-no">STEP 02</span><h3>A reduced ZDD</h3><p>A dual formulation produces dual vectors at the root node. With them, the ZDD is built directly with only the stable sets that can belong to a coloring better than the best one known, as in FIG. 02.</p></div>
     <div><span class="step-no">STEP 03</span><h3>Safe bounds in the tree</h3><p>The branch-and-price prices on the reduced ZDD. Its lower bounds are computed with integer-scaled dual values, so that a node is closed only when the bound is valid despite floating-point errors.</p></div>
   </div>
   <div class="panel">
@@ -77,22 +96,22 @@
 <section class="alt">
   <div class="wrap section">
     <div class="section-head">
-      <div><p class="eyebrow">02 / Gallery</p><h2>Optimal colorings, one instance at a time.</h2></div>
+      <div><p class="eyebrow">02 / Colorings</p><h2>Optimal colorings, one instance at a time</h2></div>
       <p>Each card shows the vertices around a circle, grouped by color class, and a sample of the edges. Open a card to see the whole graph, the classes and the adjacency matrix ordered by color.</p>
     </div>
     <div class="cards" id="cards"></div>
-    <p class="note"><a href="gallery.html">All 81 colorings →</a></p>
+    <p class="note"><a href="gallery.html">Explore all 81 colorings in the gallery →</a></p>
   </div>
 </section>
 
 <section class="wrap section" id="paper">
   <div class="project">
     <div>
-      <p class="eyebrow">03 / Paper and citation</p>
-      <h2>Advancing Branch-and-Price for Graph Coloring</h2>
+      <p class="eyebrow">03 / Paper, code, and reproducibility</p>
+      <h2>The paper and its <em>material</em></h2>
       <p class="intro">M. Zheng, R. Baldacci, F. Furini and Q. Wu. <em>Advancing Branch-and-Price for Graph Coloring: New Pricing Strategies and Benchmark Results.</em> arXiv:2606.08356, 2026.</p>
-      <p>The paper describes BPCOL+ and compares it with exact branch-and-price algorithms and with SAT-based solvers on the 137 DIMACS instances and on 5,000 Erdős–Rényi instances.</p>
-      <div class="hero-actions"><a class="button primary" href="https://arxiv.org/abs/2606.08356">Read on arXiv <span>↗</span></a><button class="button secondary copy" type="button" id="copyBib">Copy BibTeX</button></div>
+      <p>The paper describes BPCOL+ and compares it with exact branch-and-price algorithms and with SAT-based solvers on the 137 DIMACS instances and on 5,000 Erdős–Rényi instances. The code and the raw results of the experiments will be linked here when they are public. Online now: the <a class="inline" href="gallery.html">optimal colorings</a>, each with its instance, and the <a class="inline" href="viewer.html">viewer</a> that checks them.</p>
+      <div class="hero-actions"><a class="button primary" href="https://arxiv.org/abs/2606.08356" rel="noopener">Read on arXiv <span>↗</span></a><button class="button secondary copy" type="button" id="copyBib">Copy BibTeX</button></div>
       <pre class="cite" id="bib">@misc{zheng2026bpcolplus,
   author        = {Zheng, Mingming and Baldacci, Roberto and Furini, Fabio and Wu, Qinghua},
   title         = {Advancing Branch-and-Price for Graph Coloring: New Pricing Strategies and Benchmark Results},
@@ -105,7 +124,7 @@
     </div>
     <div class="authors">
       <p class="eyebrow">Authors</p>
-      <ul><li>Mingming Zheng</li><li><a href="https://www.hbku.edu.qa/en/node/24541" target="_blank" rel="noopener">Roberto Baldacci</a></li><li><a href="https://fabiofurini.github.io/" target="_blank" rel="noopener">Fabio Furini</a></li><li><a href="https://cm.hust.edu.cn/info/1774/24559.htm" target="_blank" rel="noopener">Qinghua Wu</a></li></ul>
+      <ul><li>Mingming Zheng</li><li><a class="author" href="https://www.hbku.edu.qa/en/node/24541" target="_blank" rel="noopener">Roberto Baldacci</a></li><li><a class="author" href="https://fabiofurini.github.io/" target="_blank" rel="noopener">Fabio Furini</a></li><li><a class="author" href="https://cm.hust.edu.cn/info/1774/24559.htm" target="_blank" rel="noopener">Qinghua Wu</a></li></ul>
       <p class="small muted">Huazhong University of Science and Technology · Hamad Bin Khalifa University · Sapienza University of Rome</p>
     </div>
   </div>
@@ -113,7 +132,7 @@
 </main>
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <p>Optimal colorings computed by BPCOL+, from M. Zheng, <a class="author" href="https://www.hbku.edu.qa/en/node/24541" target="_blank" rel="noopener">R. Baldacci</a>, <a class="author" href="https://fabiofurini.github.io/" target="_blank" rel="noopener">F. Furini</a> and <a class="author" href="https://cm.hust.edu.cn/info/1774/24559.htm" target="_blank" rel="noopener">Q. Wu</a>, <a href="https://arxiv.org/abs/2606.08356">Advancing Branch-and-Price for Graph Coloring: New Pricing Strategies and Benchmark Results</a>, arXiv:2606.08356 (2026). Instances: DIMACS benchmark (Johnson and Trick 1996).</p>
+    <p>BPCOL+: an exact branch-and-price algorithm for graph coloring, by M. Zheng, <a class="author" href="https://www.hbku.edu.qa/en/node/24541" target="_blank" rel="noopener">R. Baldacci</a>, <a class="author" href="https://fabiofurini.github.io/" target="_blank" rel="noopener">F. Furini</a> and <a class="author" href="https://cm.hust.edu.cn/info/1774/24559.htm" target="_blank" rel="noopener">Q. Wu</a>, <a href="https://arxiv.org/abs/2606.08356">arXiv:2606.08356</a> (2026). Instances: DIMACS benchmark (Johnson and Trick 1996).</p>
     <p><a href="https://github.com/fabiofurini/graph-coloring-viewer">Source of this site ↗</a> · MIT License</p>
   </div>
 </footer>
@@ -133,6 +152,56 @@ if (/[?&](instance|graph)=/.test(location.search)) location.replace('viewer.html
   }
 })();
 document.getElementById('copyBib').onclick = async e => { try { await navigator.clipboard.writeText(document.getElementById('bib').textContent); e.target.textContent = 'Copied'; } catch { e.target.textContent = 'Select and copy the text'; } setTimeout(() => e.target.textContent = 'Copy BibTeX', 1600); };
+</script>
+<script>
+// FIG. 01: the optimal coloring, one color class (a stable set, i.e. a column), and a largest clique (checked: no triangle, no 3-coloring)
+(() => {
+  const svg = document.querySelector('.hero-art svg'); if (!svg) return;
+  const SET = new Set([1, 3, 6, 8]), CLI = new Set([1, 2]);
+  const S = {col: 'χ = 4 · proved optimal', set: 'One stable set · 4 vertices', cli: 'ω = 2 < χ = 4'};
+  const CAP = {
+    col: 'An optimal coloring of the Grötzsch graph (instance myciel3): four colors, and no coloring with three exists.',
+    set: 'Vertices 1, 3, 6 and 8 are pairwise non-adjacent: a stable set, one color class, and one column of the set-covering formulation. The optimal coloring chooses four such columns that cover the eleven vertices.',
+    cli: 'The graph has no triangle, so its largest clique has two vertices, such as 1 and 2: the clique bound gives 2, yet four colors are needed.'};
+  const set = p => {
+    svg.dataset.p = p;
+    svg.querySelectorAll('g.vtx').forEach(g => { const v = +g.dataset.v; g.classList.toggle('dim', p === 'set' ? !SET.has(v) : p === 'cli' ? !CLI.has(v) : false); g.classList.toggle('hot', p === 'cli' && CLI.has(v)); });
+    svg.querySelectorAll('line').forEach(l => { const [a, b] = l.dataset.e.split('-').map(Number); l.setAttribute('class', p === 'cli' && CLI.has(a) && CLI.has(b) ? 'kedge' : 'edge'); });
+    document.getElementById('heroStamp').textContent = S[p]; document.getElementById('heroCap').textContent = CAP[p];
+    document.querySelectorAll('#heroView button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === p));
+  };
+  document.querySelectorAll('#heroView button').forEach(b => b.onclick = () => { svg.querySelectorAll('g.vtx').forEach(g => g.style.animation = 'none'); set(b.dataset.p); });
+  set('col');
+})();
+// FIG. 02: the example of the paper (Figure 2). With pi = (1,0,0,1,0,0) and target 2 colors, S3 and S4 have reduced cost 1 > 2 - sum(pi) = 0
+(() => {
+  const fig = document.querySelector('.zfig'); if (!fig) return;
+  const SETV = {S1: [1, 3, 5], S2: [2, 4, 6], S3: [2, 5], S4: [3, 6]};
+  const CAP = {
+    c: 'The complete ZDD of the graph: each path from the root to the terminal 1 is a maximal stable set (solid arc: the vertex is in the set; dashed arc: it is not). Point at a set to see its path.',
+    r: 'The reduced ZDD for a coloring with at most two colors: S<sub>3</sub> and S<sub>4</sub> have reduced cost 1, larger than 2 − Σπ = 0, so they cannot belong to such a coloring. The construction never creates node e, and the diagram keeps only S<sub>1</sub> and S<sub>2</sub>.'};
+  const SIZE = {c: '7 nodes · 14 arcs', r: '6 nodes · 12 arcs'};
+  let mode = 'c';
+  const hi = s => {
+    fig.querySelectorAll('[data-sets]').forEach(el => el.classList.toggle('on', !!s && el.dataset.sets.split(' ').includes(s)));
+    fig.querySelectorAll('.zg-v').forEach(el => el.classList.toggle('on', !!s && SETV[s].includes(+el.dataset.v)));
+    fig.querySelectorAll('.z-term[data-t="1"]').forEach(el => el.classList.toggle('on', !!s));
+    fig.querySelectorAll('#zSets li').forEach(li => li.classList.toggle('on', li.dataset.s === s));
+  };
+  const set = z => {
+    mode = z; fig.dataset.z = z; hi(null);
+    document.getElementById('zddCap').innerHTML = CAP[z]; document.getElementById('zddSize').textContent = SIZE[z];
+    document.querySelectorAll('#zddView button').forEach(b => b.setAttribute('aria-pressed', b.dataset.z === z));
+  };
+  fig.querySelectorAll('#zSets li').forEach(li => {
+    const s = li.dataset.s, gone = () => mode === 'r' && (s === 'S3' || s === 'S4');
+    li.tabIndex = 0;
+    li.addEventListener('pointerenter', () => { if (!gone()) hi(s); }); li.addEventListener('pointerleave', () => hi(null));
+    li.addEventListener('focus', () => { if (!gone()) hi(s); }); li.addEventListener('blur', () => hi(null));
+  });
+  document.querySelectorAll('#zddView button').forEach(b => b.onclick = () => set(b.dataset.z));
+  set('c');
+})();
 </script>
 </body>
 </html>
