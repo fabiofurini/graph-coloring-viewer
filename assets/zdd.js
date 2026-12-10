@@ -9,6 +9,8 @@
      E: [[1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 1], [1, 4]],
      P: {1: [37, 105], 2: [76, 37.5], 3: [154, 37.5], 4: [193, 105], 5: [154, 172.5], 6: [76, 172.5]},
      pi: [4, 0, 0, 4, 0, 0], tau: 2,
+     // node positions of Figure 2 of the paper (x in units of the tikz picture), keyed by the family each node encodes
+     fixed: {'18,21,36,42': 4.0, '18,36,42': 5.28, '20': 1.45, '36': 6.55, '16,40': 4.0, '16': 1.45, '32': 5.28, one: 3.15},
      about: 'a cycle on six vertices with the chord v<sub>1</sub>v<sub>4</sub>'},
     {key: 'c5', label: 'Odd cycle C<sub>5</sub>', n: 5,
      E: [[1, 2], [2, 3], [3, 4], [4, 5], [5, 1]],
@@ -58,17 +60,23 @@
       const b = all & -all, v = Math.log2(b) + 1;
       const hi = rec(fam.filter(s => s & b).map(s => s ^ b)), lo = rec(fam.filter(s => !(s & b)));
       const u = v + ':' + hi + ':' + lo;
-      if (!uniq.has(u)) { uniq.set(u, nodes.length); nodes.push({v, hi, lo}); }
+      if (!uniq.has(u)) { uniq.set(u, nodes.length); nodes.push({v, hi, lo, key: k}); }
       memo.set(k, uniq.get(u)); return uniq.get(u);
     };
     return {root: rec(F), nodes};
   }
 
   // layered layout: rows are the vertices, nodes in a row ordered by the barycenter of their parents
-  function layout(Z, n) {
+  function layout(Z, n, fixed) {
     const W = 420, top = 34, dy = Math.min(66, 430 / n), pos = {};
     const rowY = v => top + (v - 1) * dy, yT = rowY(n + 1);
     if (Z.root < 2) return {W, H: yT + 40, pos, rowY, dy};
+    if (fixed && Z.nodes.slice(2).every(nd => nd.key in fixed)) {
+      const X = t => 40 + t * 52;
+      Z.nodes.forEach((nd, u) => { if (u >= 2) pos[u] = [X(fixed[nd.key]), rowY(nd.v)]; });
+      pos[1] = [X(fixed.one), yT];
+      return {W, H: yT + 40, pos, rowY, dy};
+    }
     const order = new Map(); let c = 0;
     const dfs = u => { if (u < 2 || order.has(u)) return; order.set(u, c++); dfs(Z.nodes[u].hi); dfs(Z.nodes[u].lo); };
     dfs(Z.root);
@@ -131,6 +139,27 @@
     return `M${sx.toFixed(1)},${sy.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}`;
   }
 
+  // positions of the reduced ZDD: each node keeps the place of the node of the complete ZDD that it comes from
+  function samePlaces(Z, Zc, P, rowY) {
+    const pos = {}, used = new Set();
+    if (Z.root < 2) return pos;
+    pos[1] = P[1].slice();
+    const down = (c, v) => { while (c >= 2 && Zc.nodes[c].v < v) c = Zc.nodes[c].lo; return c; };
+    const stack = [[Z.root, Zc.root]];
+    while (stack.length) {
+      const [r, c] = stack.pop(); if (r < 2 || pos[r]) continue;
+      if (c >= 2 && Zc.nodes[c].v === Z.nodes[r].v && !used.has(c)) { pos[r] = P[c].slice(); used.add(c); }
+      else { // a node with no counterpart of its own: next free place in its row
+        const y = rowY(Z.nodes[r].v), row = Object.values(pos).filter(q => Math.abs(q[1] - y) < 1).map(q => q[0]);
+        let x = (P[c]?.[0] ?? 210) + 60; while (row.some(q => Math.abs(q - x) < 50)) x += 60;
+        pos[r] = [Math.min(x, 396), y];
+      }
+      const nd = Z.nodes[r], cn = c >= 2 ? Zc.nodes[c] : {hi: 0, lo: 0};
+      for (const [w, cw] of [[nd.hi, cn.hi], [nd.lo, cn.lo]]) if (w >= 2) stack.push([w, down(cw, Z.nodes[w].v)]);
+    }
+    return pos;
+  }
+
   function compute() {
     const g = EX[st.ex], sets = g.sets, sumq = st.pi.reduce((a, b) => a + b, 0);
     const rc = sets.map(m => 4 - bits(m, g.n).reduce((s, v) => s + st.pi[v - 1], 0));
@@ -143,7 +172,8 @@
   function draw() {
     const C = compute(), {g, sets, rc, keep} = C;
     const F = st.mode === 'c' ? sets : sets.filter((_, i) => keep[i]);
-    const Z = zdd(F), Lay = layout(Z, g.n), {W, H, pos, rowY} = Lay;
+    const Zc = zdd(sets), Lay = layout(Zc, g.n, g.fixed), {W, H, rowY} = Lay;
+    const Z = st.mode === 'c' ? Zc : zdd(F), pos = st.mode === 'c' ? Lay.pos : samePlaces(Z, Zc, Lay.pos, rowY);
     fig.dataset.z = st.mode;
     // graph
     const G = $('zG'); G.replaceChildren();
@@ -182,9 +212,9 @@
       const nd = Z.nodes[u], p = pos[u];
       for (const [w, kind] of [[nd.hi, 'hi'], [nd.lo, 'lo']]) {
         if (w === 0) { // arc to the terminal 0, drawn as a short stub
-          const sx = p[0] + 10, sy = p[1] + 11, ex = p[0] + 24, ey = p[1] + 30;
+          const o = pos[nd.hi] && pos[nd.hi][0] > p[0] + 5 ? -1 : 1, sx = p[0] + 10 * o, sy = p[1] + 11, ex = p[0] + 24 * o, ey = p[1] + 30;
           el('path', {class: `z-arc z-${kind} z-stub`, 'data-a': u + kind, d: `M${sx},${sy} L${ex},${ey}`}, A);
-          el('text', {class: 'z-zero', x: ex + 4, y: ey + 9}, A).textContent = '0';
+          el('text', {class: 'z-zero', x: ex + (o > 0 ? 4 : -10), y: ey + 9}, A).textContent = '0';
           continue;
         }
         const q = pos[w], others = centers.filter(c => c !== p && c !== q);
@@ -209,7 +239,7 @@
       ? `The reduced ZDD of ${g.about}, for the target τ = ${st.tau}, is empty: every maximal stable set has a reduced cost larger than the threshold, so no coloring with at most τ colors exists.`
       : st.mode === 'c'
       ? `The complete ZDD of ${g.about}. Each path from the root to the terminal 1 is a maximal stable set: a solid arc includes the vertex of its node and a dashed arc excludes it; short stubs end in the terminal 0. Point at a set to see its path, and change π or τ, then switch to the reduced ZDD.`
-      : `The reduced ZDD of ${g.about}, for the target τ = ${st.tau}: it encodes only the ${nk} maximal stable set${nk === 1 ? '' : 's'} whose reduced cost does not exceed the threshold, ${nn} node${nn === 1 ? '' : 's'} instead of ${zdd(sets).nodes.length - 2}. A removed set cannot belong to any coloring with at most τ colors.`;
+      : `The reduced ZDD of ${g.about}, for the target τ = ${st.tau}: it encodes only the ${nk} maximal stable set${nk === 1 ? '' : 's'} whose reduced cost does not exceed the threshold, ${nn} node${nn === 1 ? '' : 's'} instead of ${Zc.nodes.length - 2}. A removed set cannot belong to any coloring with at most τ colors.`;
     st.Z = Z; st.C = C; hi(null);
   }
 
