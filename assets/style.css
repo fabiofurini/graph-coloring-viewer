@@ -352,3 +352,4 @@ textarea{background:var(--paper);border:1px solid #cecec3;border-radius:4px;padd
 .pending[open] summary h3::after{content:" −"}
 .pending summary .eyebrow{display:block;margin-bottom:6px}
 .fam-back[hidden]{display:none}
+.snap-t td a{color:inherit;text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:3px;text-decoration-thickness:1px}.snap-t td a:hover{color:var(--red)}
