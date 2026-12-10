@@ -54,22 +54,26 @@
     <p class="eyebrow">03 / The ZDD</p>
     <h2>All maximal stable sets in one diagram.</h2>
     <p>A zero-suppressed decision diagram (ZDD) encodes a family of sets as paths. The vertices are ordered v<sub>1</sub>, …, v<sub>n</sub>, and each node of the diagram is associated with a vertex. From each node, a solid arc (the high arc) includes its vertex in the set and a dashed arc (the low arc) excludes it; each path from the root to the terminal 1 is one maximal stable set. Nodes associated with the same vertex and with the same two children are merged, so a diagram can be much smaller than the list of the sets it encodes. After branching, BPCOL+ solves the pricing problem on the diagram by dynamic programming, with the dual values as weights.</p>
-    <p>The example below is the one of the paper: a cycle on six vertices with the chord v<sub>1</sub>v<sub>4</sub>, which has four maximal stable sets. Point at a set to see its path.</p>
+    <p>The first example below is the one of the paper: a cycle on six vertices with the chord v<sub>1</sub>v<sub>4</sub>, which has four maximal stable sets. Point at a set to see its path; the diagram is computed in the page, so it can also be drawn for the other two graphs.</p>
   </div>
-  <figure class="zfig">
-    <div class="k5-row"><div class="k5-switch seg" id="zddView" role="group" aria-label="Which diagram"><button type="button" data-z="c" aria-pressed="true">Complete ZDD</button><button type="button" data-z="r" aria-pressed="false">Reduced ZDD</button></div><span class="k5-size" id="zddSize">7 nodes · 14 arcs</span></div>
+  <figure class="zfig" id="zfig">
+    <div class="z-ctl">
+      <div class="seg" id="zEx" role="group" aria-label="Example graph"></div>
+      <div class="seg" id="zddView" role="group" aria-label="Which diagram"><button type="button" data-z="c" aria-pressed="true">Complete ZDD</button><button type="button" data-z="r" aria-pressed="false">Reduced ZDD</button></div>
+      <span class="k5-size" id="zddSize"></span>
+    </div>
     <div class="zfig-grid">
       <div class="zfig-left">
-        <svg class="zg" viewBox="0 0 220 200" role="img" aria-labelledby="zgt"><title id="zgt">The example graph: the cycle v1 v2 v3 v4 v5 v6 with the chord v1 v4</title><line class="edge" x1="32.0" y1="100.0" x2="71.0" y2="32.5"/><line class="edge" x1="71.0" y1="32.5" x2="149.0" y2="32.5"/><line class="edge" x1="149.0" y1="32.5" x2="188.0" y2="100.0"/><line class="edge" x1="188.0" y1="100.0" x2="149.0" y2="167.5"/><line class="edge" x1="149.0" y1="167.5" x2="71.0" y2="167.5"/><line class="edge" x1="71.0" y1="167.5" x2="32.0" y2="100.0"/><line class="edge" x1="32.0" y1="100.0" x2="188.0" y2="100.0"/><g class="zg-v" data-v="2"><circle cx="71.0" cy="32.5" r="15"/><text x="71.0" y="37.0">v<tspan class="sub" dy="3">2</tspan></text></g><g class="zg-v" data-v="3"><circle cx="149.0" cy="32.5" r="15"/><text x="149.0" y="37.0">v<tspan class="sub" dy="3">3</tspan></text></g><g class="zg-v" data-v="4"><circle cx="188.0" cy="100.0" r="15"/><text x="188.0" y="104.5">v<tspan class="sub" dy="3">4</tspan></text></g><g class="zg-v" data-v="5"><circle cx="149.0" cy="167.5" r="15"/><text x="149.0" y="172.0">v<tspan class="sub" dy="3">5</tspan></text></g><g class="zg-v" data-v="6"><circle cx="71.0" cy="167.5" r="15"/><text x="71.0" y="172.0">v<tspan class="sub" dy="3">6</tspan></text></g><g class="zg-v" data-v="1"><circle cx="32.0" cy="100.0" r="15"/><text x="32.0" y="104.5">v<tspan class="sub" dy="3">1</tspan></text></g></svg>
-        <p class="z-pi">Dual values π = (1, 0, 0, 1, 0, 0) · target: 2 colors</p>
-        <ul class="z-sets" id="zSets">
-          <li data-s="S1"><span class="z-sn">S<sub>1</sub></span><span class="z-sv">{v<sub>1</sub>, v<sub>3</sub>, v<sub>5</sub>}</span><span class="z-rc">reduced cost 0</span></li>
-          <li data-s="S2"><span class="z-sn">S<sub>2</sub></span><span class="z-sv">{v<sub>2</sub>, v<sub>4</sub>, v<sub>6</sub>}</span><span class="z-rc">reduced cost 0</span></li>
-          <li data-s="S3"><span class="z-sn">S<sub>3</sub></span><span class="z-sv">{v<sub>2</sub>, v<sub>5</sub>}</span><span class="z-rc">reduced cost 1</span></li>
-          <li data-s="S4"><span class="z-sn">S<sub>4</sub></span><span class="z-sv">{v<sub>3</sub>, v<sub>6</sub>}</span><span class="z-rc">reduced cost 1</span></li>
-        </ul>
+        <svg class="zg" id="zG" viewBox="-8 -10 246 232" role="img" aria-label="The example graph"></svg>
+        <div class="z-duals">
+          <p class="z-h">Dual values π <button type="button" class="z-reset" id="zReset">reset</button></p>
+          <div class="z-pis" id="zPis"></div>
+          <div class="z-tau"><span class="z-h">Target τ (colors)</span><span class="z-step"><button type="button" id="zTm" aria-label="Decrease τ">−</button><b id="zT"></b><button type="button" id="zTp" aria-label="Increase τ">+</button></span></div>
+          <p class="z-thr" id="zThr" aria-live="polite"></p>
+        </div>
+        <ul class="z-sets" id="zSets"></ul>
       </div>
-      <div class="zfig-right"><svg class="zdd" viewBox="0 0 420 560" role="img" aria-labelledby="zddt"><title id="zddt">Zero-suppressed decision diagram of the maximal stable sets of the example graph: solid arcs include the vertex, dashed arcs exclude it</title><defs><marker id="zar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="context-stroke"/></marker></defs><line class="z-layer" x1="30" y1="67.6" x2="410" y2="67.6"/><text class="z-ll" x="8" y="30.0">v1</text><line class="z-layer" x1="30" y1="150.8" x2="410" y2="150.8"/><text class="z-ll" x="8" y="113.2">v2</text><line class="z-layer" x1="30" y1="234.0" x2="410" y2="234.0"/><text class="z-ll" x="8" y="196.4">v3</text><line class="z-layer" x1="30" y1="317.2" x2="410" y2="317.2"/><text class="z-ll" x="8" y="279.6">v4</text><line class="z-layer" x1="30" y1="400.4" x2="410" y2="400.4"/><text class="z-ll" x="8" y="362.8">v5</text><line class="z-layer" x1="30" y1="483.6" x2="410" y2="483.6"/><text class="z-ll" x="8" y="446.0">v6</text><path class="z-arc z-hi z-both" data-sets="S1" d="M238.7,37.7 Q181.7,109.2 125.4,179.9" marker-end="url(#zar)"/><path class="z-arc z-lo z-both" data-sets="S2 S3 S4" d="M257.4,37.7 Q281.3,67.6 304.6,96.7" marker-end="url(#zar)"/><path class="z-arc z-hi z-both" data-sets="S2 S3" d="M309.0,123.1 Q281.3,192.4 253.9,260.7" marker-end="url(#zar)"/><path class="z-arc z-lo z-c" data-sets="S4" d="M323.9,120.9 Q347.6,150.8 370.7,179.9" marker-end="url(#zar)"/><path class="z-arc z-lo z-r" data-sets="" d="M303.5,119.3 Q85.8,317.2 304.2,515.8" marker-end="url(#zar)"/><path class="z-arc z-hi z-both" data-sets="S1" d="M115.4,207.4 Q115.4,275.6 115.4,342.8" marker-end="url(#zar)"/><path class="z-arc z-lo z-both" data-sets="" d="M128.0,200.5 Q298.2,309.0 313.5,511.2" marker-end="url(#zar)"/><path class="z-arc z-hi z-c" data-sets="S4" d="M376.8,206.9 Q347.6,317.2 318.7,426.5" marker-end="url(#zar)"/><path class="z-arc z-lo z-c" data-sets="" d="M371.4,204.3 Q264.4,342.3 310.9,511.7" marker-end="url(#zar)"/><path class="z-arc z-hi z-both" data-sets="S2" d="M253.6,289.5 Q281.3,358.8 308.6,427.1" marker-end="url(#zar)"/><path class="z-arc z-lo z-c" data-sets="S3" d="M235.3,283.6 Q181.7,317.2 129.0,350.3" marker-end="url(#zar)"/><path class="z-arc z-lo z-r" data-sets="" d="M257.0,287.6 Q331.2,387.1 316.2,511.3" marker-end="url(#zar)"/><path class="z-arc z-hi z-both" data-sets="S1 S3" d="M125.3,370.0 Q179.6,431.4 200.3,511.6" marker-end="url(#zar)"/><path class="z-arc z-lo z-both" data-sets="" d="M129.7,363.5 Q248.3,402.2 307.9,512.9" marker-end="url(#zar)"/><path class="z-arc z-hi z-both" data-sets="S2 S4" d="M302.6,451.0 Q259.2,483.6 215.0,516.8" marker-end="url(#zar)"/><path class="z-arc z-lo z-both" data-sets="" d="M314.6,457.0 Q314.6,483.6 314.6,511.2" marker-end="url(#zar)"/><g class="z-node z-both" data-sets="S1 S2 S3 S4"><circle cx="248.0" cy="26.0" r="15"/><text x="248.0" y="30.5">v<tspan class="sub" dy="3">1</tspan></text><text class="z-name" x="227.0" y="30.0">r</text></g><g class="z-node z-both" data-sets="S2 S3 S4"><circle cx="314.6" cy="109.2" r="15"/><text x="314.6" y="113.7">v<tspan class="sub" dy="3">2</tspan></text><text class="z-name" x="293.6" y="113.2">f</text></g><g class="z-node z-both" data-sets="S1"><circle cx="115.4" cy="192.4" r="15"/><text x="115.4" y="196.9">v<tspan class="sub" dy="3">3</tspan></text><text class="z-name" x="94.4" y="196.4">b</text></g><g class="z-node z-c" data-sets="S4"><circle cx="380.6" cy="192.4" r="15"/><text x="380.6" y="196.9">v<tspan class="sub" dy="3">3</tspan></text><text class="z-name" x="359.6" y="196.4">e</text></g><g class="z-node z-both" data-sets="S2 S3"><circle cx="248.0" cy="275.6" r="15"/><text x="248.0" y="280.1">v<tspan class="sub" dy="3">4</tspan></text><text class="z-name" x="227.0" y="279.6">d</text></g><g class="z-node z-both" data-sets="S1 S3"><circle cx="115.4" cy="358.8" r="15"/><text x="115.4" y="363.3">v<tspan class="sub" dy="3">5</tspan></text><text class="z-name" x="94.4" y="362.8">a</text></g><g class="z-node z-both" data-sets="S2 S4"><circle cx="314.6" cy="442.0" r="15"/><text x="314.6" y="446.5">v<tspan class="sub" dy="3">6</tspan></text><text class="z-name" x="293.6" y="446.0">c</text></g><g class="z-term" data-t="1"><rect x="190.8" y="512.2" width="26" height="26" rx="3"/><text x="203.8" y="530.2">1</text></g><g class="z-term" data-t="0"><rect x="301.6" y="512.2" width="26" height="26" rx="3"/><text x="314.6" y="530.2">0</text></g></svg></div>
+      <div class="zfig-right"><svg class="zdd" id="zD" role="img" aria-label="Zero-suppressed decision diagram of the maximal stable sets"></svg></div>
     </div>
     <figcaption><span class="fig-no">FIG. 02</span><span id="zddCap"></span></figcaption>
   </figure>
@@ -84,6 +88,7 @@
   <p class="formula-line">rc(S, π) &gt; τ − Σ<sub>v</sub> π<sub>v</sub></p>
   <p>cannot belong to any coloring with at most τ colors: its variable can be fixed to zero. This is reduced-cost fixing. BPCOL+ applies it during the construction of the diagram: a dual formulation produces several dual vectors at the root node, and the ZDD is built directly without the sets that one of them fixes to zero, instead of being built in full and reduced afterwards.</p>
   <p>In the example, take the target τ = 2, as if the best coloring known used three colors. The vector π = (1, 0, 0, 1, 0, 0) gives Σπ = 2, so the threshold is 2 − 2 = 0. The sets S<sub>3</sub> and S<sub>4</sub> have reduced cost 1 &gt; 0 and are never created: switch the figure to the reduced ZDD to see the diagram that remains.</p>
+  <p>The dual values and the target can be changed in the figure. On the odd cycle C<sub>5</sub>, the vector with π<sub>v</sub> = ½ for every vertex is dual feasible and gives Σπ = 5/2; with τ = 2, the threshold is −½ and every maximal stable set, of reduced cost 0, is removed: the reduced ZDD is empty, which proves that no coloring with two colors exists. The same happens for the Moser spindle with τ = 3. When π is not dual feasible, the figure applies the rule for a vector that is not necessarily dual feasible, whose threshold τ − Σπ − (τ − 1) rc* also depends on the minimum reduced cost rc* &lt; 0.</p>
 </div></div>
 </section>
 
@@ -109,36 +114,6 @@
   </div>
 </footer>
 <script src="assets/site.js"></script>
-<script>
-// FIG. 02: the example of the paper (Figure 2). With pi = (1,0,0,1,0,0) and target 2 colors, S3 and S4 have reduced cost 1 > 2 - sum(pi) = 0
-(() => {
-  const fig = document.querySelector('.zfig'); if (!fig) return;
-  const SETV = {S1: [1, 3, 5], S2: [2, 4, 6], S3: [2, 5], S4: [3, 6]};
-  const CAP = {
-    c: 'The complete ZDD of the graph: each path from the root to the terminal 1 is a maximal stable set (solid arc: the vertex is in the set; dashed arc: it is not). Point at a set to see its path.',
-    r: 'The reduced ZDD for a coloring with at most two colors: S<sub>3</sub> and S<sub>4</sub> have reduced cost 1, larger than 2 − Σπ = 0, so they cannot belong to such a coloring. The construction never creates node e, and the diagram keeps only S<sub>1</sub> and S<sub>2</sub>.'};
-  const SIZE = {c: '7 nodes · 14 arcs', r: '6 nodes · 12 arcs'};
-  let mode = 'c';
-  const hi = s => {
-    fig.querySelectorAll('[data-sets]').forEach(el => el.classList.toggle('on', !!s && el.dataset.sets.split(' ').includes(s)));
-    fig.querySelectorAll('.zg-v').forEach(el => el.classList.toggle('on', !!s && SETV[s].includes(+el.dataset.v)));
-    fig.querySelectorAll('.z-term[data-t="1"]').forEach(el => el.classList.toggle('on', !!s));
-    fig.querySelectorAll('#zSets li').forEach(li => li.classList.toggle('on', li.dataset.s === s));
-  };
-  const set = z => {
-    mode = z; fig.dataset.z = z; hi(null);
-    document.getElementById('zddCap').innerHTML = CAP[z]; document.getElementById('zddSize').textContent = SIZE[z];
-    document.querySelectorAll('#zddView button').forEach(b => b.setAttribute('aria-pressed', b.dataset.z === z));
-  };
-  fig.querySelectorAll('#zSets li').forEach(li => {
-    const s = li.dataset.s, gone = () => mode === 'r' && (s === 'S3' || s === 'S4');
-    li.tabIndex = 0;
-    li.addEventListener('pointerenter', () => { if (!gone()) hi(s); }); li.addEventListener('pointerleave', () => hi(null));
-    li.addEventListener('focus', () => { if (!gone()) hi(s); }); li.addEventListener('blur', () => hi(null));
-  });
-  document.querySelectorAll('#zddView button').forEach(b => b.onclick = () => set(b.dataset.z));
-  set('c');
-})();
-</script>
+<script src="assets/zdd.js"></script>
 </body>
 </html>

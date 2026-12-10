@@ -316,3 +316,39 @@ textarea{background:var(--paper);border:1px solid #cecec3;border-radius:4px;padd
 @media(max-width:640px){.snap-t{min-width:0}.snap-t thead{display:none}.snap-t tr,.snap-t td{display:block}.snap-t td{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding:7px 4px}.snap-t td::before{content:attr(data-l);font-size:12px;color:var(--muted)}.snap-t td:first-child{font-weight:600}.snap-t td:first-child::before{content:none}}
 .snap-fn{border-top:0;padding-top:0;margin-top:4px}
 .snap-t sup{font-size:10px;color:var(--muted);margin-left:1px}
+/* FIG. 02, interactive ZDD */
+.z-ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:10px}
+.z-ctl .k5-size{margin-left:auto}
+.z-ctl .seg button{white-space:nowrap}
+.zg-pi{font-family:var(--mono);font-size:11px;fill:var(--red);text-anchor:middle}
+.z-duals{border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
+.z-h{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.z-reset{border:0;background:none;color:var(--red);font-size:11px;letter-spacing:.06em;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px;margin-left:8px;cursor:pointer;padding:0}
+.z-pis{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px 10px;margin-bottom:8px}
+.z-pi1{display:flex;align-items:center;justify-content:space-between;gap:6px;font-family:var(--serif);font-size:15px}
+.z-step{display:inline-flex;align-items:center;border:1px solid #cecec3;border-radius:4px;background:var(--paper)}
+.z-step button{border:0;background:none;width:28px;height:28px;font-size:16px;color:var(--ink);cursor:pointer}
+.z-step button:disabled{color:#c9c7bd;cursor:default}
+.z-step b{min-width:26px;text-align:center;font-family:var(--mono);font-size:13px;font-weight:400}
+.z-tau{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 8px}
+.z-tau .z-h{margin:0}
+.z-thr{font-size:13px;line-height:1.6;color:var(--muted);margin:0 0 12px}
+.z-thr b{color:var(--ink);font-weight:600}
+.z-proof{display:block;color:var(--red);margin-top:4px}
+.z-sets.two{grid-template-columns:1fr 1fr}
+.z-sets.two li{font-size:14.5px;gap:8px}
+.z-sets.two .z-rc{font-size:11px}
+.zfig[data-z=r] .z-sets li.gone{opacity:.45;text-decoration:line-through}
+.z-sets li.gone .z-rc{color:var(--red)}
+.z-zero{font-family:var(--sans);font-size:11px;font-weight:700;fill:#77796f}
+.z-empty{font-family:var(--serif);font-size:15px;fill:var(--red);text-anchor:middle}
+.zdd{width:100%;max-height:640px}
+@media(max-width:560px){.z-sets.two{grid-template-columns:1fr}}
+@media(max-width:560px){.z-ctl .seg button{padding:7px 8px;font-size:12px}.z-ctl .k5-size{margin-left:0}}
+.fam-back{display:inline-block;margin-bottom:6px}
+.pending summary{cursor:pointer;list-style:none}
+.pending summary::-webkit-details-marker{display:none}
+.pending summary h3::after{content:" +";color:var(--red)}
+.pending[open] summary h3::after{content:" −"}
+.pending summary .eyebrow{display:block;margin-bottom:6px}
+.fam-back[hidden]{display:none}

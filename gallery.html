@@ -28,23 +28,21 @@
   <a class="back" href="index.html">← Home</a>
   <p class="eyebrow">Gallery</p>
   <h1>Optimal colorings of <em>DIMACS</em> graphs.</h1>
-  <p class="lead">81 instances of the DIMACS benchmark, each with a coloring that uses exactly χ colors, the chromatic number proved by BPCOL+. Open a card to inspect the coloring and check it edge by edge.</p>
+  <p class="lead">81 instances of the DIMACS benchmark, each with a coloring that uses exactly χ colors, the chromatic number proved by BPCOL+. Choose a family, then open an instance to inspect its coloring and check it edge by edge.</p>
 </section>
 <section class="wrap section">
   <div class="filters">
-    <h3 id="count" aria-live="polite"></h3>
+    <div><a class="back fam-back" id="famBack" href="#" hidden>← All families</a><h3 id="count" aria-live="polite"></h3></div>
     <div class="ctl">
-      <label class="field">Family<select id="family"><option value="">All families</option></select></label>
       <label class="field">Instance<input type="search" id="q" placeholder="e.g. queen" autocomplete="off"></label>
     </div>
   </div>
   <div class="cards" id="cards"></div>
-  <div class="pending">
-    <p class="eyebrow">Coming with the final runs</p>
-    <h3>Solved by BPCOL+, coloring to be added</h3>
+  <details class="pending">
+    <summary><span class="eyebrow">Coming with the final runs</span><h3>Solved by BPCOL+, coloring to be added (15)</h3></summary>
     <p class="note">BPCOL+ solves 96 DIMACS instances in the paper. For the following 15, the chromatic number is known, and the colorings will be added from the final runs of the code.</p>
     <table><thead><tr><th>Instance</th><th>Family</th><th class="num">Vertices</th><th class="num">Edges</th><th class="num">χ</th></tr></thead><tbody id="pending"></tbody></table>
-  </div>
+  </details>
 </section>
 </main>
 <footer class="site-footer">
