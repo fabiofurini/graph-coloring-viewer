@@ -10,8 +10,16 @@
      P: {1: [37, 105], 2: [76, 37.5], 3: [154, 37.5], 4: [193, 105], 5: [154, 172.5], 6: [76, 172.5]},
      pi: [4, 0, 0, 4, 0, 0], tau: 2,
      // node positions of Figure 2 of the paper (x in units of the tikz picture), keyed by the family each node encodes
-     fixed: {'18,21,36,42': 4.0, '18,36,42': 5.28, '20': 1.45, '36': 6.55, '16,40': 4.0, '16': 1.45, '32': 5.28, one: 3.15},
+     fixed: {'18,21,36,42': 4.0, '18,36,42': 5.28, '20': 1.45, '36': 6.55, '16,40': 4.0, '16': 1.45, '32': 5.28, one: 3.15, zero: 5.28},
+     // bends of the arcs of Figure 2, keyed by the node of the complete ZDD, the arc and its head (0, 1 or n for a node)
+     // (tikz 'bend right=t' is a quadratic bend of tan(t)/2, positive to the right of the arc; all other arcs are straight)
+     bends: {'20:lo:0': .182, '36:lo:0': -.182, '16:hi:1': .088, '16:lo:0': .134, '18,36,42:lo:0': -.233, '16,40:lo:0': .162},
      about: 'a cycle on six vertices with the chord v<sub>1</sub>v<sub>4</sub>'},
+    {key: 'g8', label: 'Eight vertices', n: 8,
+     E: [[1, 2], [1, 3], [1, 7], [1, 8], [2, 4], [2, 5], [2, 7], [2, 8], [3, 5], [3, 8], [4, 5], [4, 6], [5, 6], [5, 7], [5, 8], [6, 8]],
+     P: Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map(i => [i, [115 + 84 * Math.cos(Math.PI / 2 - 2 * Math.PI * (i - 1) / 8), 108 - 84 * Math.sin(Math.PI / 2 - 2 * Math.PI * (i - 1) / 8)]])),
+     pi: [0, 4, 0, 0, 4, 0, 0, 4], tau: 3,
+     about: 'a graph with eight vertices and chromatic number 3'},
     {key: 'c5', label: 'Odd cycle C<sub>5</sub>', n: 5,
      E: [[1, 2], [2, 3], [3, 4], [4, 5], [5, 1]],
      P: Object.fromEntries([1, 2, 3, 4, 5].map(i => [i, [115 + 82 * Math.cos(Math.PI / 2 - 2 * Math.PI * (i - 1) / 5), 110 - 82 * Math.sin(Math.PI / 2 - 2 * Math.PI * (i - 1) / 5)]])),
@@ -68,13 +76,13 @@
 
   // layered layout: rows are the vertices, nodes in a row ordered by the barycenter of their parents
   function layout(Z, n, fixed) {
-    const W = 420, top = 34, dy = Math.min(66, 430 / n), pos = {};
+    const W = 420, top = 34, dy = fixed ? 1.6 * 52 : Math.min(66, 430 / n), pos = {};
     const rowY = v => top + (v - 1) * dy, yT = rowY(n + 1);
     if (Z.root < 2) return {W, H: yT + 40, pos, rowY, dy};
     if (fixed && Z.nodes.slice(2).every(nd => nd.key in fixed)) {
       const X = t => 40 + t * 52;
       Z.nodes.forEach((nd, u) => { if (u >= 2) pos[u] = [X(fixed[nd.key]), rowY(nd.v)]; });
-      pos[1] = [X(fixed.one), yT];
+      pos[1] = [X(fixed.one), yT]; pos[0] = [X(fixed.zero), yT];
       return {W, H: yT + 40, pos, rowY, dy};
     }
     const order = new Map(); let c = 0;
@@ -117,14 +125,15 @@
       if (!best || c < best.c) best = {c, p: Object.fromEntries(Object.entries(pos).map(([k, v]) => [k, v.slice()]))};
     }
     for (const k in best.p) pos[k] = best.p[k];
+    pos[1][0] = Math.max(44, Math.min(W - 116, pos[1][0] - 36)); pos[0] = [pos[1][0] + 72, yT];
     return {W, H: yT + 40, pos, rowY, dy};
   }
 
   // a quadratic arc from p to q, bent away from the nodes it would otherwise cross
-  function arcPath(p, q, others, rEnd) {
+  function arcPath(p, q, others, rEnd, force) {
     const [x1, y1] = p, [x2, y2] = q, L = Math.hypot(x2 - x1, y2 - y1), nx = -(y2 - y1) / L, ny = (x2 - x1) / L;
     let best = null;
-    for (const b of [0, .16, -.16, .3, -.3, .45, -.45]) {
+    for (const b of force !== undefined ? [force] : [0, .16, -.16, .3, -.3, .45, -.45]) {
       const cx = (x1 + x2) / 2 + nx * b * L, cy = (y1 + y2) / 2 + ny * b * L;
       let dmin = 1e9;
       for (let t = .12; t <= .88; t += .04) {
@@ -141,14 +150,14 @@
 
   // positions of the reduced ZDD: each node keeps the place of the node of the complete ZDD that it comes from
   function samePlaces(Z, Zc, P, rowY) {
-    const pos = {}, used = new Set();
-    if (Z.root < 2) return pos;
-    pos[1] = P[1].slice();
+    const pos = {}, used = new Set(), map = {};
+    if (Z.root < 2) return {pos, map};
+    pos[1] = P[1].slice(); pos[0] = P[0].slice();
     const down = (c, v) => { while (c >= 2 && Zc.nodes[c].v < v) c = Zc.nodes[c].lo; return c; };
     const stack = [[Z.root, Zc.root]];
     while (stack.length) {
       const [r, c] = stack.pop(); if (r < 2 || pos[r]) continue;
-      if (c >= 2 && Zc.nodes[c].v === Z.nodes[r].v && !used.has(c)) { pos[r] = P[c].slice(); used.add(c); }
+      if (c >= 2 && Zc.nodes[c].v === Z.nodes[r].v && !used.has(c)) { pos[r] = P[c].slice(); used.add(c); map[r] = c; }
       else { // a node with no counterpart of its own: next free place in its row
         const y = rowY(Z.nodes[r].v), row = Object.values(pos).filter(q => Math.abs(q[1] - y) < 1).map(q => q[0]);
         let x = (P[c]?.[0] ?? 210) + 60; while (row.some(q => Math.abs(q - x) < 50)) x += 60;
@@ -157,7 +166,7 @@
       const nd = Z.nodes[r], cn = c >= 2 ? Zc.nodes[c] : {hi: 0, lo: 0};
       for (const [w, cw] of [[nd.hi, cn.hi], [nd.lo, cn.lo]]) if (w >= 2) stack.push([w, down(cw, Z.nodes[w].v)]);
     }
-    return pos;
+    return {pos, map};
   }
 
   function compute() {
@@ -173,7 +182,7 @@
     const C = compute(), {g, sets, rc, keep} = C;
     const F = st.mode === 'c' ? sets : sets.filter((_, i) => keep[i]);
     const Zc = zdd(sets), Lay = layout(Zc, g.n, g.fixed), {W, H, rowY} = Lay;
-    const Z = st.mode === 'c' ? Zc : zdd(F), pos = st.mode === 'c' ? Lay.pos : samePlaces(Z, Zc, Lay.pos, rowY);
+    const Z = st.mode === 'c' ? Zc : zdd(F), SP = st.mode === 'c' ? {pos: Lay.pos, map: null} : samePlaces(Z, Zc, Lay.pos, rowY), pos = SP.pos;
     fig.dataset.z = st.mode;
     // graph
     const G = $('zG'); G.replaceChildren();
@@ -197,7 +206,7 @@
       + (nk === 0 ? ` <span class="z-proof">No set survives: no coloring with ${st.tau} color${st.tau > 1 ? 's' : ''} exists, so χ &gt; ${st.tau}.</span>` : '');
     // sets
     $('zSets').innerHTML = sets.map((m, i) => `<li data-i="${i}" class="${keep[i] ? '' : 'gone'}" tabindex="0"><span class="z-sn">S<sub>${i + 1}</sub></span><span class="z-sv">{${bits(m, g.n).map(vs).join(', ')}}</span><span class="z-rc">reduced cost ${fq(rc[i])}${keep[i] ? '' : ' · removed'}</span></li>`).join('');
-    $('zSets').classList.toggle('two', sets.length > 6);
+    $('zSets').classList.toggle('two', sets.length > 8);
     // diagram
     const D = $('zD'); D.replaceChildren(); D.setAttribute('viewBox', `0 0 ${W} ${H}`);
     const defs = el('defs', {}, D), mk = el('marker', {id: 'zar', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse'}, defs);
@@ -211,14 +220,9 @@
     for (const u of ids) {
       const nd = Z.nodes[u], p = pos[u];
       for (const [w, kind] of [[nd.hi, 'hi'], [nd.lo, 'lo']]) {
-        if (w === 0) { // arc to the terminal 0, drawn as a short stub
-          const o = pos[nd.hi] && pos[nd.hi][0] > p[0] + 5 ? -1 : 1, sx = p[0] + 10 * o, sy = p[1] + 11, ex = p[0] + 24 * o, ey = p[1] + 30;
-          el('path', {class: `z-arc z-${kind} z-stub`, 'data-a': u + kind, d: `M${sx},${sy} L${ex},${ey}`}, A);
-          el('text', {class: 'z-zero', x: ex + (o > 0 ? 4 : -10), y: ey + 9}, A).textContent = '0';
-          continue;
-        }
-        const q = pos[w], others = centers.filter(c => c !== p && c !== q);
-        el('path', {class: `z-arc z-${kind}`, 'data-a': u + kind, d: arcPath(p, q, others, w === 1 ? 14 : 16), 'marker-end': 'url(#zar)'}, A);
+        const q = pos[w], others = centers.concat([pos[0], pos[1]]).filter(c => c !== p && c !== q);
+        const cu = SP.map ? SP.map[u] : u, bend = cu !== undefined && g.bends ? (g.bends[`${Zc.nodes[cu].key}:${kind}:${w < 2 ? w : 'n'}`] ?? 0) : undefined;
+        el('path', {class: `z-arc z-${kind}`, 'data-a': u + kind, d: arcPath(p, q, others, w < 2 ? 14 : 16, bend), 'marker-end': 'url(#zar)'}, A);
       }
     }
     for (const u of ids) {
@@ -230,6 +234,9 @@
       const [x, y] = pos[1], gt = el('g', {class: 'z-term', 'data-t': 1}, D);
       el('rect', {x: x - 13, y: y - 13, width: 26, height: 26, rx: 3}, gt);
       el('text', {x, y: y + 5}, gt).textContent = '1';
+      const [x0, y0] = pos[0], g0 = el('g', {class: 'z-term', 'data-t': 0}, D);
+      el('rect', {x: x0 - 13, y: y0 - 13, width: 26, height: 26, rx: 3}, g0);
+      el('text', {x: x0, y: y0 + 5}, g0).textContent = '0';
     } else {
       const t = el('text', {class: 'z-empty', x: W / 2, y: H / 2}, D); t.textContent = 'Empty diagram: every maximal stable set is removed';
     }
@@ -238,7 +245,7 @@
     $('zddCap').innerHTML = st.mode === 'r' && !nk
       ? `The reduced ZDD of ${g.about}, for the target τ = ${st.tau}, is empty: every maximal stable set has a reduced cost larger than the threshold, so no coloring with at most τ colors exists.`
       : st.mode === 'c'
-      ? `The complete ZDD of ${g.about}. Each path from the root to the terminal 1 is a maximal stable set: a solid arc includes the vertex of its node and a dashed arc excludes it; short stubs end in the terminal 0. Point at a set to see its path, and change π or τ, then switch to the reduced ZDD.`
+      ? `The complete ZDD of ${g.about}. Each path from the root to the terminal 1 is a maximal stable set: a solid arc includes the vertex of its node and a dashed arc excludes it. Point at a set to see its path, and change π or τ, then switch to the reduced ZDD.`
       : `The reduced ZDD of ${g.about}, for the target τ = ${st.tau}: it encodes only the ${nk} maximal stable set${nk === 1 ? '' : 's'} whose reduced cost does not exceed the threshold, ${nn} node${nn === 1 ? '' : 's'} instead of ${Zc.nodes.length - 2}. A removed set cannot belong to any coloring with at most τ colors.`;
     st.Z = Z; st.C = C; hi(null);
   }
@@ -250,7 +257,7 @@
     if (show) { let u = Z.root; const m = sets[i]; while (u >= 2) { nodes.add(u); const nd = Z.nodes[u], inS = m >> (nd.v - 1) & 1; on.add(u + (inS ? 'hi' : 'lo')); u = inS ? nd.hi : nd.lo; } }
     fig.querySelectorAll('.z-arc').forEach(a => a.classList.toggle('on', on.has(a.dataset.a)));
     fig.querySelectorAll('.z-node').forEach(n => n.classList.toggle('on', nodes.has(+n.dataset.n)));
-    fig.querySelectorAll('.z-term').forEach(t => t.classList.toggle('on', show));
+    fig.querySelectorAll('.z-term[data-t="1"]').forEach(t => t.classList.toggle('on', show));
     fig.querySelectorAll('.zg-v').forEach(n => n.classList.toggle('on', show && !!(sets[i] >> (+n.dataset.v - 1) & 1)));
     fig.querySelectorAll('#zSets li').forEach(li => li.classList.toggle('on', show && +li.dataset.i === i));
   }
