@@ -190,6 +190,7 @@ function drawMatrix(g, W, H){
 function setText(){
   const f = [['Vertices', st.n], ['Edges', st.eu ? st.eu.length : 0]];
   if (st.color) f.push(['Colors', st.k], ['Conflicts', st.conflicts.length + st.uncolored + st.bad]);
+  $('dlRow').hidden = !st.color;
   $('figs').innerHTML = f.map(([l, v], i) => `<div class="${i === 3 && v ? 'bad' : ''}"><b>${Number(v).toLocaleString('en-US')}</b><span>${l}</span></div>`).join('');
   const vd = $('verdict');
   if (!st.n) { vd.className = 'status wait'; vd.textContent = 'No graph loaded'; }
@@ -236,6 +237,26 @@ $('fSol').onchange = async e => { if (e.target.files[0]) { const r = await readF
 $('bEx').onclick = () => load(EX_GRAPH, 'myciel4.col', EX_SOL, 'an optimal coloring (chi = 5)');
 $('bPaste').onclick = () => load($('tGraph').value, 'pasted graph', $('tSol').value.trim() ? $('tSol').value : null, 'pasted coloring');
 $('base').onchange = () => load(null, null, st.solText || null, st.solName);
+function downloadText(name, text){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type: 'text/plain'})); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+}
+// The coloring shown, as a .sol file: the site's own file for a solved instance, otherwise one line "v c" per vertex
+// (both from 1, colors renumbered 1..k) after comment lines with the graph and the result of the check.
+$('bDl').onclick = () => {
+  if (!st.color) return;
+  const inst = $('gal').value, base = (inst || st.name || 'graph').replace(/\.(col|clq|txt)$/i, '');
+  if (inst && st.solName === inst + '.sol') return downloadText(inst + '.sol', st.solText);
+  const bad = st.conflicts.length + st.uncolored + st.bad;
+  const head = [`c graph ${st.name || 'graph'}, ${st.n} vertices, ${st.eu ? st.eu.length : 0} edges`,
+    bad ? `c coloring with ${st.k} colors, NOT proper: ${st.conflicts.length} edges with both ends of one color, ${st.uncolored + st.bad} vertices uncolored or invalid`
+        : `c proper coloring with ${st.k} colors, checked on every edge in the browser`,
+    'c one line "v c" per vertex, both numbered from 1'];
+  const body = []; for (let v = 0; v < st.n; v++) if (st.color[v] >= 0) body.push(`${v + 1} ${st.color[v] + 1}`);
+  downloadText(base + '.sol', head.concat(body).join('\n') + '\n');
+};
 $('bCopy').onclick = async () => {
   if (!st.color) return;
   const off = $('base').value === '0' ? 0 : 1;
