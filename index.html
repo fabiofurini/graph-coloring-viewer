@@ -85,12 +85,12 @@
         <tr><td data-l="Algorithm"><a class="inline" href="https://github.com/s6dafabe/popsatgcpbcp" title="Source code of POP-S">POP-S</a></td><td data-l="DIMACS"><b>90</b> solved<sup>*</sup></td><td data-l="Erdős–Rényi"><b>3,446</b> solved</td></tr>
         <tr><td data-l="Algorithm"><a class="inline" href="https://zenodo.org/records/17328845" title="Source code of Assignment">Assignment</a></td><td data-l="DIMACS"><b>91</b> solved</td><td data-l="Erdős–Rényi"><b>3,741</b> solved</td></tr>
         <tr><td data-l="Algorithm"><a class="inline" href="https://zenodo.org/records/17328845" title="Source code of ZykovColor">ZykovColor</a></td><td data-l="DIMACS"><b>94</b> solved</td><td data-l="Erdős–Rényi"><b>3,556</b> solved</td></tr>
-        <tr class="me"><td data-l="Algorithm">BPCOL+</td><td data-l="DIMACS"><b>96</b> solved</td><td data-l="Erdős–Rényi"><b>4,641</b> solved</td></tr>
+        <tr class="me"><td data-l="Algorithm">BPCOL+</td><td data-l="DIMACS"><b>96</b> solved · <b>109</b> with the new version<sup>†</sup></td><td data-l="Erdős–Rényi"><b>4,641</b> solved</td></tr>
       </tbody>
     </table></div>
     <p class="snap-n">All eight algorithms were run by us, on the same machine, with a time limit of one hour per instance. Each name links to the source code of the algorithm; Assignment and ZykovColor share one archive. Erdős–Rényi results are from the revised version of the paper, which compares the algorithms on all 5,000 instances; the version on <a href="https://arxiv.org/abs/2606.08356">arXiv:2606.08356</a> compares them on a subset of 500, where BPCOL+ solves 461 against 408 for exactcolors.</p>
-    <p class="snap-n"><b>New version of the code.</b> With the <a class="inline" href="bound.html">generalized Mycielski bound</a> in the preprocessing, BPCOL+ also solves 13 DIMACS instances that it did not solve in the paper, each in less than one second. The table will be updated after the final computational campaign.</p>
     <p class="snap-n snap-fn"><sup>*</sup> In the literature, POP-S is reported to solve 91 DIMACS instances.</p>
+    <p class="snap-n snap-fn"><sup>†</sup> New version of the code: with the <a class="inline" href="bound.html">generalized Mycielski bound</a> in the preprocessing, BPCOL+ also solves 13 DIMACS instances that it did not solve in the paper, for a total of 109. All 13 are closed in the preprocessing, before the column generation starts, in less than one second each. The other numbers will be updated after the final computational campaign.</p>
   </div>
 </section>
 
