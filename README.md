@@ -9,6 +9,7 @@ Optimal colorings of the DIMACS graph coloring instances solved by BPCOL+, the b
 BPCOL+ solves 96 of the 137 DIMACS instances within one hour. The site contains the optimal colorings of 81 of them, each checked on every edge of the original graph; the other 15 will be added from the final runs of the code.
 
 - [`index.html`](index.html): home page.
+- [`bound.html`](bound.html): the generalized Mycielski bound, a new lower bound of the preprocessing (not yet in the arXiv version), with two figures computed in the browser (`assets/gmcore.js`, `assets/gm.js`).
 - [`gallery.html`](gallery.html): one card per instance.
 - [`viewer.html`](viewer.html): draws a graph and a coloring, lists the color classes and checks every edge in the browser. It also reads your own files (DIMACS graph; coloring as `v c` lines, one color per line, or one class per line). `viewer.html?instance=NAME` opens a solved instance.
 - [`instances/`](instances): the DIMACS instances (`.col`); [`colorings/`](colorings): the optimal colorings (`.sol`, one line `v c` per vertex, both numbered from 1); [`gallery.json`](gallery.json): the 96 solved instances with their chromatic numbers.

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A new lower bound — BPCOL+: Exact Graph Coloring by Branch-and-Price</title>
+<meta name="description" content="The generalized Mycielski bound: a lower bound on the chromatic number that finds in a graph the image of a generalized Mycielskian of a clique. With it, BPCOL+ solves all the Insertions and FullIns instances of DIMACS, and proves the chromatic number of 1-Insertions_6 and 3-Insertions_5.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css?v=202612132300">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><img src="assets/favicon.svg" width="30" height="30" alt="">BPCOL+<span>Exact graph coloring</span></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" aria-label="Main">
+      <a href="method.html">Method</a>
+      <a href="bound.html" aria-current="page">New bound</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="viewer.html">Viewer</a>
+      <a href="https://arxiv.org/abs/2606.08356" rel="noopener">arXiv ↗</a>
+      <a class="nav-box" href="index.html#paper">Paper and code<span>→</span></a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="wrap page-head">
+  <a class="back" href="index.html">← Home</a>
+  <p class="eyebrow">A new lower bound · December 2026</p>
+  <h1>Generalized Mycielskians: a bound that closes the <em>Insertions.</em></h1>
+  <p class="lead">We have developed a new lower bound on the chromatic number for the preprocessing of BPCOL+. It looks in the graph for the image of a generalized Mycielskian of a clique. With it, BPCOL+ solves all the 25 Insertions and FullIns instances of DIMACS in about one second each, and proves the chromatic number of two instances that were open: 1-Insertions_6 and 3-Insertions_5.</p>
+  <div class="callout gm-callout"><p class="label">Not yet in the arXiv version</p><p>The bound will be in the revised version of the paper and in the next release of the code. The results on this page come from our runs (one thread, time limit 120 s), before the final campaign of the paper.</p></div>
+  <nav class="toc" aria-label="On this page"><a href="#why">Why a new bound</a><a href="#construction">Generalized Mycielskians</a><a href="#bound">The bound, step by step</a><a href="#insertions">Why the Insertions</a><a href="#results">Results on DIMACS</a><a href="#proofs">Proofs</a></nav>
+</section>
+
+<section class="wrap msec" id="why"><div class="prose">
+  <p class="eyebrow">01 / Why a new bound</p>
+  <h2>Small chromatic numbers, weak bounds.</h2>
+  <p>BPCOL+ proves that a coloring is optimal with a lower bound on the chromatic number χ. Before the search, it has two of them: the size of a largest clique, and the Mycielski bound of Hebrard and Katsirelos (2020). During the search, it has the linear relaxation of the set-covering formulation, whose value is the fractional chromatic number χ<sub>f</sub>.</p>
+  <p>On some families of the DIMACS benchmark all of these bounds are weak. The Insertions graphs have no triangles, so the clique bound is 2, while χ is between 4 and 7. The fractional chromatic number is also far from χ on graphs of this kind: on the Grötzsch graph, the smallest triangle-free graph with χ = 4, χ<sub>f</sub> = 29/10, so the relaxation proves only χ ≥ 3. The search tree must then prove by enumeration that no coloring with fewer colors exists, and on most Insertions instances it does not finish within one hour. The other exact algorithms compared in the paper also fail on most of them.</p>
+  <p>The new bound recognizes a structure that these graphs share: they contain the image of a <em>generalized Mycielskian</em> of a clique, a graph whose chromatic number is known.</p>
+</div></section>
+
+<section class="alt">
+<div class="wrap msec" id="construction">
+  <div class="prose">
+    <p class="eyebrow">02 / Generalized Mycielskians</p>
+    <h2>Copies of a graph, joined level by level.</h2>
+    <p>Let T be a graph and r ≥ 1 an integer. The <em>generalized Mycielskian</em> M<sub>r</sub>(T) has r copies of the vertices of T, called levels 0, 1, …, r − 1, and one more vertex w, the apex. The vertex (x, i) is the copy of x at level i. The edges are:</p>
+    <ul>
+      <li>(x, 0)(y, 0) for every edge xy of T: level 0 is a copy of T;</li>
+      <li>(x, i)(y, i + 1) and (y, i)(x, i + 1) for every edge xy of T and every i &lt; r − 1: each level repeats the neighborhoods of T towards the previous one;</li>
+      <li>w(x, r − 1) for every vertex x of T: the apex sees the whole last level.</li>
+    </ul>
+    <p>For r = 1 this adds to T a vertex adjacent to all the others; for r = 2 it is the classical Mycielskian, which Mycielski (1955) introduced to build triangle-free graphs with large chromatic number. Coloring every copy (x, i) like x and the apex with a new color shows that</p>
+    <p class="formula-line">χ(M<sub>r</sub>(T)) ≤ χ(T) + 1.</p>
+    <p>For r = 1 and r = 2 equality always holds. For r ≥ 3 it does not: in the figure, choose the complement of C<sub>7</sub> and r = 3. Equality does hold if T is built from a clique.</p>
+    <p class="gm-thm"><b>Theorem.</b> If T is obtained from the complete graph K<sub>k</sub>, k ≥ 2, by t generalized Mycielskians, each with any r ≥ 1, then χ(T) = k + t.</p>
+    <p>For k = 2 this is a theorem of Stiebitz (1985); in general it follows from a topological result of Csorba (2008) on the box complex of M<sub>r</sub>(T), together with the lower bound of Lovász (1978). The proofs use the Borsuk–Ulam theorem. The theorem is not ours: the new bound uses it.</p>
+  </div>
+  <figure class="zfig gm-fig" id="gmBuild">
+    <div class="z-ctl">
+      <div class="seg" id="gmBase" role="group" aria-label="The graph T"></div>
+      <div class="seg" id="gmR" role="group" aria-label="The number of levels r"></div>
+      <div class="seg" id="gmView" role="group" aria-label="What the colors show"></div>
+      <span class="k5-size" id="gmBuildSize"></span>
+    </div>
+    <svg class="gm-build" id="gmBuildSvg" role="img" aria-label="The generalized Mycielskian of the chosen graph"></svg>
+    <p class="k5-result" id="gmBuildRes" aria-live="polite"></p>
+    <figcaption><span class="fig-no">FIG. 01</span><span id="gmBuildCap"></span></figcaption>
+  </figure>
+</div>
+</section>
+
+<section class="wrap msec" id="bound">
+  <div class="prose">
+    <p class="eyebrow">03 / The bound, step by step</p>
+    <h2>Find the image of such a graph in G.</h2>
+    <p>A homomorphism from a graph T to a graph G maps the vertices of T to vertices of G so that every edge goes to an edge. Composing it with a coloring of G gives a coloring of T, so χ(G) ≥ χ(T). The map need not be injective: several vertices of T can go to the same vertex of G.</p>
+    <p>The bound keeps a subgraph H of G that is the image of a graph T of the theorem. It starts from a clique K of G, with H = K and T = K<sub>|K|</sub>. An <em>extension step</em> looks for an integer r, for maps f<sub>1</sub>, …, f<sub>r−1</sub> from the vertices of H to the vertices of G, with f<sub>0</sub> the identity, and for a vertex w of G such that</p>
+    <p class="formula-line">(i) f<sub>i−1</sub>(u) f<sub>i</sub>(v) is an edge of G for every edge uv of H and every i = 1, …, r − 1;<br>(ii) w f<sub>r−1</sub>(u) is an edge of G for every vertex u of H.</p>
+    <p>Then the map that sends (x, i) to f<sub>i</sub> applied to the image of x, and the apex to w, is a homomorphism from M<sub>r</sub>(T) to G. By the theorem, χ(G) ≥ χ(T) + 1. The step replaces H by its union with the new edges and T by M<sub>r</sub>(T), and the bound grows by one. After t steps,</p>
+    <p class="formula-line">χ(G) ≥ |K| + t.</p>
+    <p>With r = 2 the step is the extension of the Mycielski bound already used by BPCOL+. Longer paths, r ≥ 3, satisfy (i) and (ii) when no single level suffices. In BPCOL+, r goes from 1 to 6; the maps are found by filtering the candidate images level by level and by a short backtracking search, and the procedure is repeated from several cliques. It stops after a fixed number of operations, not after a time limit, so its result is the same on every machine.</p>
+    <p>The figure runs the bound in the page on five graphs. On C<sub>7</sub>, M<sub>3</sub>(C<sub>7</sub>) and 2-Insertions_3, steps with r ≤ 2 find nothing and the bound stays at 2; with longer paths it reaches χ.</p>
+  </div>
+  <figure class="zfig gm-fig" id="gmRun">
+    <div class="z-ctl">
+      <div class="seg" id="gmEx" role="group" aria-label="Example graph"></div>
+      <div class="seg" id="gmMaxR" role="group" aria-label="Allowed steps"></div>
+      <span class="k5-size" id="gmRunSize"></span>
+    </div>
+    <div class="gm-grid">
+      <svg class="gm-run" id="gmRunSvg" role="img" aria-label="The graph G with the subgraph found by the bound"></svg>
+      <div class="gm-side">
+        <div class="gm-nav"><button type="button" class="tab" id="gmPrev">← Back</button><span id="gmStep" class="k5-size"></span><button type="button" class="tab" id="gmNext">Next →</button></div>
+        <p class="gm-bound" id="gmBound" aria-live="polite"></p>
+        <div id="gmPanel" class="gm-panel"></div>
+      </div>
+    </div>
+    <figcaption><span class="fig-no">FIG. 02</span><span id="gmRunCap"></span></figcaption>
+  </figure>
+</section>
+
+<section class="alt">
+<div class="wrap msec" id="insertions"><div class="prose">
+  <p class="eyebrow">04 / Why the Insertions</p>
+  <h2>The benchmark is built this way.</h2>
+  <p>The graph k-Insertions_n of DIMACS, generated by Caramia and Dell'Olmo, has the structure of the graph obtained from K<sub>2</sub> by n − 1 generalized Mycielskians with r = k + 2. We checked by computer that 1-Insertions_4 is isomorphic to M<sub>3</sub>(M<sub>3</sub>(M<sub>3</sub>(K<sub>2</sub>))) and 2-Insertions_3 to M<sub>4</sub>(M<sub>4</sub>(K<sub>2</sub>)); for the other nine graphs of the family, the numbers of vertices and edges agree. For these graphs the theorem gives χ = n + 1. On all eleven graphs of the family, the new bound finds a certificate of the value n + 1, and BPCOL+ finds a coloring with n + 1 colors. Steps with r = 2 find nothing on them, and the Mycielski bound stays at 2.</p>
+  <p>On the FullIns graphs the bound also reaches χ, with steps of r = 2, 3 and 5. The bound helps on three other instances: it proves χ for ash331GPIA (4) and will199GPIA (7), and raises the bound of DSJC250.1 from 4 to 5.</p>
+</div></div>
+</section>
+
+<section class="wrap msec" id="results">
+  <div class="prose">
+    <p class="eyebrow">05 / Results on DIMACS</p>
+    <h2>25 instances improved, two open ones closed.</h2>
+    <p>On the 137 DIMACS instances, the new bound is larger than the maximum of the clique bound and of the Mycielski bound on 25 instances, and never smaller. Its computing time has a median of 0.02 s and a maximum of 1.9 s. On 24 of the 25 instances, the bound is equal to the number of colors of the initial coloring, and BPCOL+ proves optimality before the search, in about one second.</p>
+    <p>Two of them were open: the best bounds known were 4 ≤ χ ≤ 7 for 1-Insertions_6 and 4 ≤ χ ≤ 6 for 3-Insertions_5. The new bound proves χ = 7 and χ = 6, and BPCOL+ finds colorings with 7 and 6 colors, checked on every edge. In the paper, BPCOL+ did not solve 13 of the 22 Insertions and FullIns instances within one hour, and seven of them were solved by none of the eight algorithms compared.</p>
+  </div>
+  <div class="pending gm-table">
+    <div class="snap-scroll"><table class="snap-t">
+      <thead><tr><th>Instance</th><th class="num">|V|</th><th class="num">|E|</th><th class="num">Before</th><th class="num">New bound</th><th>Steps r</th><th class="num">Bound time (s)</th><th>BPCOL+ in the paper (1 h)</th><th class="num">BPCOL+ now (s)</th></tr></thead>
+      <tbody>
+<tr class=""><td data-l="Instance">1-Insertions_4</td><td class="num" data-l="|V|">67</td><td class="num" data-l="|E|">232</td><td class="num" data-l="Before">2</td><td class="num" data-l="New bound"><b>5</b></td><td data-l="Steps r">3, 5, 5</td><td class="num" data-l="Bound time (s)">0.02</td><td data-l="BPCOL+ in the paper (1 h)">not solved</td><td class="num" data-l="BPCOL+ now (s)">0.5</td></tr>
+<tr class=""><td data-l="Instance">1-Insertions_5</td><td class="num" data-l="|V|">202</td><td class="num" data-l="|E|">1,227</td><td class="num" data-l="Before">2</td><td class="num" data-l="New bound"><b>6</b></td><td data-l="Steps r">3, 5, 5, 5</td><td class="num" data-l="Bound time (s)">0.07</td><td data-l="BPCOL+ in the paper (1 h)"><b>not solved by any method</b></td><td class="num" data-l="BPCOL+ now (s)">0.6</td></tr>
+<tr class="hl"><td data-l="Instance">1-Insertions_6</td><td class="num" data-l="|V|">607</td><td class="num" data-l="|E|">6,337</td><td class="num" data-l="Before">2</td><td class="num" data-l="New bound"><b>7</b></td><td data-l="Steps r">3, 5, 5, 5, 5</td><td class="num" data-l="Bound time (s)">0.64</td><td data-l="BPCOL+ in the paper (1 h)"><b class="gm-open">open (LB 4, UB 7)</b></td><td class="num" data-l="BPCOL+ now (s)">1.3</td></tr>
+<tr class=""><td data-l="Instance">2-Insertions_3</td><td class="num" data-l="|V|">37</td><td class="num" data-l="|E|">72</td><td class="num" data-l="Before">2</td><td class="num" data-l="New bound"><b>4</b></td><td data-l="Steps r">4, 4</td><td class="num" data-l="Bound time (s)">0.00</td><td data-l="BPCOL+ in the paper (1 h)">solved</td><td class="num" data-l="BPCOL+ now (s)">0.4</td></tr>
+<tr class=""><td data-l="Instance">2-Insertions_4</td><td class="num" data-l="|V|">149</td><td class="num" data-l="|E|">541</td><td class="num" data-l="Before">2</td><td class="num" data-l="New bound"><b>5</b></td><td data-l="Steps r">4, 4, 4</td><td class="num" data-l="Bound time (s)">0.01</td><td data-l="BPCOL+ in the paper (1 h)"><b>not solved by any method</b></td><td class="num" data-l="BPCOL+ now (s)">0.5</td></tr>
+<tr class=""><td data-l="Instance">2-Insertions_5</td><td class="num" data-l="|V|">597</td><td class="num" data-l="|E|">3,936</td><td class="num" data-l="Before">2</td><td class="num" data-l="New bound"><b>6</b></td><td data-l="Steps r">4, 4, 4, 4</td><td class="num" data-l="Bound time (s)">0.16</td><td data-l="BPCOL+ in the paper (1 h)"><b>not solved by any method</b></td><td class="num" data-l="BPCOL+ now (s)">0.8</td></tr>
+<tr class=""><td data-l="Instance">3-Insertions_3</td><td class="num" data-l="|V|">56</td><td class="num" data-l="|E|">110</td><td class="num" data-l="Before">2</td><td class="num" data-l="New bound"><b>4</b></td><td data-l="Steps r">5, 5</td><td class="num" data-l="Bound time (s)">0.00</td><td data-l="BPCOL+ in the paper (1 h)">not solved</td><td class="num" data-l="BPCOL+ now (s)">0.4</td></tr>
+<tr class=""><td data-l="Instance">3-Insertions_4</td><td class="num" data-l="|V|">281</td><td class="num" data-l="|E|">1,046</td><td class="num" data-l="Before">2</td><td class="num" data-l="New bound"><b>5</b></td><td data-l="Steps r">5, 5, 5</td><td class="num" data-l="Bound time (s)">0.02</td><td data-l="BPCOL+ in the paper (1 h)"><b>not solved by any method</b></td><td class="num" data-l="BPCOL+ now (s)">0.5</td></tr>
+<tr class="hl"><td data-l="Instance">3-Insertions_5</td><td class="num" data-l="|V|">1,406</td><td class="num" data-l="|E|">9,695</td><td class="num" data-l="Before">2</td><td class="num" data-l="New bound"><b>6</b></td><td data-l="Steps r">5, 5, 5, 5</td><td class="num" data-l="Bound time (s)">0.44</td><td data-l="BPCOL+ in the paper (1 h)"><b class="gm-open">open (LB 4, UB 6)</b></td><td class="num" data-l="BPCOL+ now (s)">1.3</td></tr>
+<tr class=""><td data-l="Instance">4-Insertions_3</td><td class="num" data-l="|V|">79</td><td class="num" data-l="|E|">156</td><td class="num" data-l="Before">2</td><td class="num" data-l="New bound"><b>4</b></td><td data-l="Steps r">6, 6</td><td class="num" data-l="Bound time (s)">0.00</td><td data-l="BPCOL+ in the paper (1 h)">not solved</td><td class="num" data-l="BPCOL+ now (s)">0.4</td></tr>
+<tr class=""><td data-l="Instance">4-Insertions_4</td><td class="num" data-l="|V|">475</td><td class="num" data-l="|E|">1,795</td><td class="num" data-l="Before">2</td><td class="num" data-l="New bound"><b>5</b></td><td data-l="Steps r">6, 6, 6</td><td class="num" data-l="Bound time (s)">0.03</td><td data-l="BPCOL+ in the paper (1 h)"><b>not solved by any method</b></td><td class="num" data-l="BPCOL+ now (s)">0.6</td></tr>
+<tr class=""><td data-l="Instance">2-FullIns_3</td><td class="num" data-l="|V|">52</td><td class="num" data-l="|E|">201</td><td class="num" data-l="Before">4</td><td class="num" data-l="New bound"><b>5</b></td><td data-l="Steps r">3</td><td class="num" data-l="Bound time (s)">0.00</td><td data-l="BPCOL+ in the paper (1 h)">solved</td><td class="num" data-l="BPCOL+ now (s)">0.4</td></tr>
+<tr class=""><td data-l="Instance">2-FullIns_4</td><td class="num" data-l="|V|">212</td><td class="num" data-l="|E|">1,621</td><td class="num" data-l="Before">5</td><td class="num" data-l="New bound"><b>6</b></td><td data-l="Steps r">2, 2, 2, 5</td><td class="num" data-l="Bound time (s)">0.01</td><td data-l="BPCOL+ in the paper (1 h)">solved</td><td class="num" data-l="BPCOL+ now (s)">0.5</td></tr>
+<tr class=""><td data-l="Instance">2-FullIns_5</td><td class="num" data-l="|V|">852</td><td class="num" data-l="|E|">12,201</td><td class="num" data-l="Before">6</td><td class="num" data-l="New bound"><b>7</b></td><td data-l="Steps r">2, 2, 2, 2</td><td class="num" data-l="Bound time (s)">0.22</td><td data-l="BPCOL+ in the paper (1 h)">not solved</td><td class="num" data-l="BPCOL+ now (s)">0.9</td></tr>
+<tr class=""><td data-l="Instance">3-FullIns_3</td><td class="num" data-l="|V|">80</td><td class="num" data-l="|E|">346</td><td class="num" data-l="Before">5</td><td class="num" data-l="New bound"><b>6</b></td><td data-l="Steps r">3</td><td class="num" data-l="Bound time (s)">0.00</td><td data-l="BPCOL+ in the paper (1 h)">solved</td><td class="num" data-l="BPCOL+ now (s)">0.4</td></tr>
+<tr class=""><td data-l="Instance">3-FullIns_4</td><td class="num" data-l="|V|">405</td><td class="num" data-l="|E|">3,524</td><td class="num" data-l="Before">5</td><td class="num" data-l="New bound"><b>7</b></td><td data-l="Steps r">2, 3</td><td class="num" data-l="Bound time (s)">0.09</td><td data-l="BPCOL+ in the paper (1 h)">solved</td><td class="num" data-l="BPCOL+ now (s)">0.6</td></tr>
+<tr class=""><td data-l="Instance">3-FullIns_5</td><td class="num" data-l="|V|">2,030</td><td class="num" data-l="|E|">33,751</td><td class="num" data-l="Before">6</td><td class="num" data-l="New bound"><b>8</b></td><td data-l="Steps r">3, 3, 3</td><td class="num" data-l="Bound time (s)">0.48</td><td data-l="BPCOL+ in the paper (1 h)">not solved</td><td class="num" data-l="BPCOL+ now (s)">1.2</td></tr>
+<tr class=""><td data-l="Instance">4-FullIns_3</td><td class="num" data-l="|V|">114</td><td class="num" data-l="|E|">541</td><td class="num" data-l="Before">6</td><td class="num" data-l="New bound"><b>7</b></td><td data-l="Steps r">3</td><td class="num" data-l="Bound time (s)">0.01</td><td data-l="BPCOL+ in the paper (1 h)">solved</td><td class="num" data-l="BPCOL+ now (s)">0.4</td></tr>
+<tr class=""><td data-l="Instance">4-FullIns_4</td><td class="num" data-l="|V|">690</td><td class="num" data-l="|E|">6,650</td><td class="num" data-l="Before">6</td><td class="num" data-l="New bound"><b>8</b></td><td data-l="Steps r">2, 3</td><td class="num" data-l="Bound time (s)">0.17</td><td data-l="BPCOL+ in the paper (1 h)">solved</td><td class="num" data-l="BPCOL+ now (s)">0.8</td></tr>
+<tr class=""><td data-l="Instance">4-FullIns_5</td><td class="num" data-l="|V|">4,146</td><td class="num" data-l="|E|">77,305</td><td class="num" data-l="Before">6</td><td class="num" data-l="New bound"><b>9</b></td><td data-l="Steps r">3, 3, 3</td><td class="num" data-l="Bound time (s)">0.29</td><td data-l="BPCOL+ in the paper (1 h)">not solved</td><td class="num" data-l="BPCOL+ now (s)">1.3</td></tr>
+<tr class=""><td data-l="Instance">5-FullIns_3</td><td class="num" data-l="|V|">154</td><td class="num" data-l="|E|">792</td><td class="num" data-l="Before">7</td><td class="num" data-l="New bound"><b>8</b></td><td data-l="Steps r">3</td><td class="num" data-l="Bound time (s)">0.01</td><td data-l="BPCOL+ in the paper (1 h)">solved</td><td class="num" data-l="BPCOL+ now (s)">0.5</td></tr>
+<tr class=""><td data-l="Instance">5-FullIns_4</td><td class="num" data-l="|V|">1,085</td><td class="num" data-l="|E|">11,395</td><td class="num" data-l="Before">7</td><td class="num" data-l="New bound"><b>9</b></td><td data-l="Steps r">2, 3</td><td class="num" data-l="Bound time (s)">0.31</td><td data-l="BPCOL+ in the paper (1 h)">solved</td><td class="num" data-l="BPCOL+ now (s)">1.0</td></tr>
+<tr class=""><td data-l="Instance">DSJC250.1</td><td class="num" data-l="|V|">250</td><td class="num" data-l="|E|">3,218</td><td class="num" data-l="Before">4</td><td class="num" data-l="New bound"><b>5</b></td><td data-l="Steps r">3</td><td class="num" data-l="Bound time (s)">0.02</td><td data-l="BPCOL+ in the paper (1 h)"><b>not solved by any method</b></td><td class="num" data-l="BPCOL+ now (s)">not solved</td></tr>
+<tr class=""><td data-l="Instance">ash331GPIA</td><td class="num" data-l="|V|">662</td><td class="num" data-l="|E|">4,185</td><td class="num" data-l="Before">3</td><td class="num" data-l="New bound"><b>4</b></td><td data-l="Steps r">3</td><td class="num" data-l="Bound time (s)">0.00</td><td data-l="BPCOL+ in the paper (1 h)">solved</td><td class="num" data-l="BPCOL+ now (s)">0.6</td></tr>
+<tr class=""><td data-l="Instance">will199GPIA</td><td class="num" data-l="|V|">701</td><td class="num" data-l="|E|">7,065</td><td class="num" data-l="Before">6</td><td class="num" data-l="New bound"><b>7</b></td><td data-l="Steps r">3</td><td class="num" data-l="Bound time (s)">0.01</td><td data-l="BPCOL+ in the paper (1 h)">solved</td><td class="num" data-l="BPCOL+ now (s)">0.6</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Before: the maximum of the clique bound and of the Mycielski bound. New bound: the generalized Mycielski bound; steps r: the value of r of each extension step, in order. BPCOL+ now: total time of BPCOL+ with the new bound, one thread, on our machine (Intel Core i5-14500T); all the instances shown are solved except DSJC250.1, for which the best bounds known are 7 ≤ χ ≤ 8. In the paper, "not solved by any method" refers to the eight exact algorithms compared there. The best bounds known for the two open instances are those reported in the paper.</p>
+  </div>
+</section>
+
+<section class="alt">
+<div class="wrap msec" id="proofs"><div class="prose">
+  <p class="eyebrow">06 / Proofs</p>
+  <h2>What is proved, and what is assumed.</h2>
+  <p>The extension step and the bound are proved in Lean 4 with the mathlib library, as the other results of the paper: a clique and a sequence of extension steps that satisfy (i) and (ii) prove χ(G) ≥ |K| + t. When every step has r = 1 or r = 2 the proof is complete, and it includes the theorem of Mycielski. For steps with r ≥ 3, the proof uses the theorem of Stiebitz and Csorba above as a hypothesis: its proof is topological, and the tools it needs are not yet in mathlib. The formalization will be public together with the code.</p>
+  <p>The implementation was also tested on random generalized Mycielskians of cliques, where the bound reaches χ, and on thousands of other small graphs, where it never exceeds the chromatic number computed by an exact search. A second implementation, written independently for this page, finds the same bounds on the examples above.</p>
+  <p class="method-more"><a href="method.html">The rest of the method →</a></p>
+</div></div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p>BPCOL+: an exact branch-and-price algorithm for graph coloring, by M. Zheng, <a class="author" href="https://www.hbku.edu.qa/en/node/24541" target="_blank" rel="noopener">R. Baldacci</a>, <a class="author" href="https://fabiofurini.github.io/" target="_blank" rel="noopener">F. Furini</a> and <a class="author" href="https://cm.hust.edu.cn/info/1774/24559.htm" target="_blank" rel="noopener">Q. Wu</a>, <a href="https://arxiv.org/abs/2606.08356">arXiv:2606.08356</a> (2026). Instances: DIMACS benchmark (Johnson and Trick 1996).</p>
+    <p><a href="https://github.com/fabiofurini/graph-coloring-viewer">Source of this site ↗</a> · MIT License</p>
+  </div>
+</footer>
+<script src="assets/site.js"></script>
+<script src="assets/gmcore.js"></script>
+<script src="assets/gm.js"></script>
+</body>
+</html>
