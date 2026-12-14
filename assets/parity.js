@@ -1,7 +1,8 @@
 // Figure of parity.html: the parity clique bound on small graphs. The user chooses a family of
-// k-cliques; the page computes d_v, the odd vertices, the type of certificate (Table EC of the paper),
-// the dual solution pi, and checks that pi is dual feasible on every maximal stable set. The button
-// "Find a certificate" runs a Gaussian elimination over GF(2) on the equations of the k-cliques.
+// k-cliques; the page counts how many chosen cliques contain each vertex (d_v), explains in four steps
+// why the family rules out every coloring with k colors (or why it does not), and, in a separate panel,
+// builds the dual solution pi and checks it on every maximal stable set. The button "Find a certificate"
+// runs a Gaussian elimination over GF(2) on the equations of the k-cliques.
 (() => {
   'use strict';
 
@@ -90,14 +91,87 @@
   }
   const combToIdx = (comb, n) => { const out = []; for (let i = 0; i < n; i++) if (comb >> BigInt(i) & 1n) out.push(i); return out; };
 
-  const core = {kCliques, omega, maximalStableSets, classify, dualCheck, eliminate, combToIdx, fstr};
+  // Number of families of the given cliques that are certificates (all the subsets; small graphs only).
+  function countCertificates(G, k, Q) {
+    if (Q.length > 16) return null;
+    let n = 0;
+    for (let mask = 1; mask < 1 << Q.length; mask++) if (classify(G, k, Q.filter((_, j) => mask >> j & 1)).type) n++;
+    return n;
+  }
+
+  // ---------- the explanation in words (no DOM; checked outside the site) ----------
+  const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+  const num = n => n < WORDS.length ? WORDS[n] : String(n);
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const times = n => n === 0 ? 'does not occur' : n === 1 ? 'once' : n === 2 ? 'twice' : `${num(n)} times`;
+  const vs = v => `v<sub>${v + 1}</sub>`;
+  const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  const noun = (k, m) => (k === 2 ? 'edge' : k === 3 ? 'triangle' : `${k}-clique`) + (m === 1 ? '' : 's');
+  const colorsOf = k => k === 2 ? 'two colors, red and blue' : `${num(k)} colors`;
+  // why each chosen clique contains exactly one red vertex
+  const oneEach = k => k === 2 ? 'the two endpoints of an edge receive different colors'
+    : `the ${num(k)} vertices of a ${noun(k, 1)} are pairwise adjacent, so they receive the ${num(k)} colors, one each`;
+
+  // "every other vertex occurs twice" / "every other vertex occurs an even number of times: v2 and v3 twice, v6 four times"
+  function evenPart(d, skip, who) {
+    const vsList = d.map((x, v) => v).filter(v => !skip.includes(v));
+    if (!vsList.length) return '';
+    const groups = new Map();
+    for (const v of vsList) { if (!groups.has(d[v])) groups.set(d[v], []); groups.get(d[v]).push(v); }
+    if (groups.size === 1) {
+      const x = d[vsList[0]];
+      return x === 0 ? `${cap(who)} does not occur at all` : `${cap(who)} occurs ${times(x)}`;
+    }
+    const parts = [...groups.keys()].sort((a, b) => b - a).map(x => `${list(groups.get(x).map(vs))} ${x === 0 ? 'not at all' : times(x)}`);
+    return `${cap(who)} occurs an even number of times: ${list(parts)}`;
+  }
+
+  // explain(G, k, family, noun of the graph) -> {cert, steps (4 HTML strings), interp} or {cert: false, why}
+  function explain(G, k, fam, gname = 'the graph') {
+    const C = classify(G, k, fam), m = C.m, d = C.d, [u, w] = C.O;
+    const cl = noun(k, m), cl1 = noun(k, 1), redOcc = 'the number of red occurrences';
+    if (!m) return {C, cert: false, why: [`No ${cl1} is selected yet. Click the ${noun(k, 2)} in the list to build a family, or press <b>Find a certificate</b>.`]};
+    const count = `Each of the ${num(m)} selected ${cl} must contain exactly one red ${k === 2 ? 'endpoint' : 'vertex'}, because ${oneEach(k)}. Counting repeated occurrences separately, ${redOcc} must therefore be exactly ${num(m)}.`;
+    if (!C.type) {
+      const why = [`Suppose that ${gname} can be colored with ${colorsOf(k)}${k === 2 ? '' : ', and call one of them red'}. ` +
+        `${m === 1 ? `The selected ${cl1} contains` : `Each of the ${num(m)} selected ${cl} contains`} exactly one red ${k === 2 ? 'endpoint' : 'vertex'}, so ${redOcc} must be ${num(m)}, an ${m % 2 ? 'odd' : 'even'} number.`];
+      const odd = C.O.map(vs);
+      if (m % 2 === 0 && !C.O.length) why.push(`Every vertex occurs an even number of times, so ${redOcc} is even, whichever vertices are red. This agrees with ${num(m)}, so the count gives no contradiction. Try adding or removing ${k === 2 ? 'an edge' : 'a triangle'}.`);
+      else if (m % 2 === 0 && C.O.length === 2) why.push(`Only ${odd[0]} and ${odd[1]} occur an odd number of times. They are not adjacent, so they may have the same color: if both are red, or neither, ${redOcc} is even, as required, and the count gives no contradiction. It would give one if the two vertices with an odd count were adjacent.`);
+      else if (m % 2 === 0) why.push(`${cap(num(C.O.length))} vertices occur an odd number of times: ${list(odd)}. Since m is even, the count only requires every color class to contain an even number of them, and this alone gives no contradiction.`);
+      else if (C.O.length >= k) why.push(`${cap(num(C.O.length))} vertices occur an odd number of times: ${list(odd)}. They are at least as many as the ${num(k)} colors, so each color class may contain an odd number of them, and ${redOcc} may be odd, as required: the count gives no contradiction.`);
+      else why.push(`The ${num(C.O.length)} vertices with an odd count are fewer than the colors, so this family also rules out the colorings with ${num(k)} colors, but it is not one of the four types of certificate of the table below.`);
+      return {C, cert: false, why};
+    }
+    const step1 = {
+      a: k === 2 ? `Suppose that ${gname} can be colored with two colors, red and blue.` : `Suppose that ${gname} can be colored with ${num(k)} colors, and call one of them red; any of them will do.`,
+      b: `Suppose that ${gname} can be colored with ${colorsOf(k)}, and let ${vs(u)} be red.`,
+      c: `Suppose that ${gname} can be colored with ${colorsOf(k)}. Vertex ${vs(u)} has one of them; call red ${k === 2 ? 'the other one' : `one of the other ${num(k - 1)}`}.`,
+      d: `Suppose that ${gname} can be colored with ${num(k)} colors. Vertices ${vs(u)} and ${vs(w)} use at most two of them; since there are ${num(k)} colors, call red a color that neither of them has.`}[C.type];
+    const step3 = {
+      a: `${evenPart(d, [], 'every vertex')}. Each red vertex therefore contributes an even number of occurrences, and so ${redOcc} is even, whichever vertices are red.`,
+      b: `Vertex ${vs(u)} occurs ${times(d[u])}. Vertex ${vs(w)} cannot be red, because it is adjacent to ${vs(u)}. ${evenPart(d, [u, w], 'every other vertex')}, so each other red vertex adds an even number of occurrences. ${cap(redOcc)} is therefore odd.`,
+      c: `Vertex ${vs(u)}, the only vertex that occurs an odd number of times (${times(d[u])}), is not red. ${evenPart(d, [u], 'every other vertex')}. Each red vertex therefore contributes an even number of occurrences, and ${redOcc} is even.`,
+      d: `Vertices ${vs(u)} and ${vs(w)}, the only vertices that occur an odd number of times (${times(d[u])} and ${times(d[w])}), are not red. ${evenPart(d, [u, w], 'every other vertex')}. Each red vertex therefore contributes an even number of occurrences, and ${redOcc} is even.`}[C.type];
+    const step4 = (C.type === 'b' ? `But it must also be ${num(m)}, an even number.` : `But it must be ${num(m)}, an odd number.`) +
+      ` This is a contradiction. Hence, ${gname} cannot be colored with ${num(k)} colors, and χ&nbsp;≥&nbsp;${k + 1}.`;
+    const Ostr = C.O.length ? `O = {${C.O.map(vs).join(', ')}}` : 'O is empty';
+    const interp = {
+      a: `m = ${m} is odd and ${Ostr}: a certificate of type (a)`,
+      b: `m = ${m} is even and ${Ostr}, whose two vertices are adjacent: an edge certificate, type (b)`,
+      c: `m = ${m} is odd and ${Ostr}: a certificate of type (c)`,
+      d: `m = ${m} is odd, ${Ostr} and k = ${k} ≥ 3: a certificate of type (d)`}[C.type];
+    return {C, cert: true, steps: [step1, count, step3, step4],
+      interp: `In the notation used below, the family has m = ${m} ${cl}, d<sub>v</sub> is the number of occurrences of v, and O is the set of the vertices with d<sub>v</sub> odd: ${interp}.`};
+  }
+
+  const core = {kCliques, omega, maximalStableSets, classify, dualCheck, eliminate, combToIdx, fstr, countCertificates, explain};
   if (typeof module !== 'undefined' && module.exports) module.exports = core;
   if (typeof document === 'undefined') return;
 
   // ---------- the figure ----------
   const NS = 'http://www.w3.org/2000/svg';
   const PAL = ['#416b91', '#c08a2e', '#3a6651', '#8e5a9e', '#5f8f8a', '#b0603a', '#6b6f9e', '#7f8f3a'];
-  const RED = '#992d43';
   const $ = id => document.getElementById(id);
   const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const a in attrs) e.setAttribute(a, attrs[a]); if (parent) parent.appendChild(e); return e; };
   const fig = $('pcFig'); if (!fig) return;
@@ -107,17 +181,21 @@
   // {v1, v5, v6, v7} on the right, share the bottom vertex v1; their top vertices v4 and v7 are adjacent
   const moser = {n: 7, E: [[0, 1], [0, 2], [1, 2], [1, 3], [2, 3], [0, 4], [0, 5], [4, 5], [4, 6], [5, 6], [3, 6]],
     P: [[0, 175], [-45, 25], [-195, 85], [-150, -115], [45, 25], [195, 85], [150, -115]],
-    L: {1: [0, -1], 4: [0, -1]}}; // d_v of v2 and v5 above them, where there is no edge
+    L: {1: [0, -1], 4: [0, -1]}}; // counts of v2 and v5 above them, where there is no edge
   const coC7 = (() => { const E = []; for (let a = 0; a < 7; a++) for (let b = a + 1; b < 7; b++) { const s = Math.min(b - a, 7 - b + a); if (s > 1) E.push([a, b]); } return {n: 7, E, P: ring(7, 165)}; })();
+  // In order of difficulty. start: the indices of the initial family in the list of the k-cliques.
   // chif: fractional chromatic number, computed outside the page by linear programming
   const EXS = [
-    {label: 'Moser spindle', G: moser, chi: 4, chif: '7/2', start: 'all', about: 'the Moser spindle: two rhombi, each made of two triangles, share the vertex v<sub>1</sub>, and their top vertices v<sub>4</sub> and v<sub>7</sub> are adjacent'},
-    {label: 'Wheel W<sub>5</sub>', G: {n: 6, E: cyc(5).concat([0, 1, 2, 3, 4].map(i => [i, 5])), P: ring(5, 165).concat([[0, 0]])}, chi: 4, chif: '7/2', start: [0, 2, 3, 4], about: 'the wheel W<sub>5</sub>: a 5-cycle and a hub v<sub>6</sub> adjacent to all its vertices'},
-    {label: 'Complement of C<sub>7</sub>', G: coC7, chi: 4, chif: '7/2', start: [], about: 'the complement of the 7-cycle: v<sub>i</sub> and v<sub>j</sub> are adjacent unless they are consecutive around the circle'},
-    {label: 'C<sub>5</sub>', G: {n: 5, E: cyc(5), P: ring(5, 165)}, chi: 3, chif: '5/2', start: [0, 2, 3, 4], about: 'the 5-cycle, where the k-cliques are the edges (k = 2)'}];
-  for (const ex of EXS) { ex.k = omega(ex.G); ex.Q = kCliques(ex.G, ex.k); ex.sets = maximalStableSets(ex.G); }
-  const st = {ex: 0, sel: null};
-  const vs = v => `v<sub>${v + 1}</sub>`;
+    {label: 'C<sub>5</sub>', G: {n: 5, E: cyc(5), P: ring(5, 165)}, chi: 3, chif: '5/2', start: [0, 1, 2, 3, 4], gname: 'the cycle',
+      about: 'the cycle with five vertices; its largest cliques are its edges (k = 2)'},
+    {label: 'Wheel W<sub>5</sub>', G: {n: 6, E: cyc(5).concat([0, 1, 2, 3, 4].map(i => [i, 5])), P: ring(5, 165).concat([[0, 0]])}, chi: 4, chif: '7/2', start: [0, 2, 3, 4], gname: 'the wheel',
+      about: 'the wheel W<sub>5</sub>: a cycle with five vertices and a hub v<sub>6</sub> adjacent to all of them'},
+    {label: 'Moser spindle', G: moser, chi: 4, chif: '7/2', start: [0, 1, 2, 3], gname: 'the Moser spindle',
+      about: 'the Moser spindle: two rhombi, each made of two triangles, share the vertex v<sub>1</sub>, and their top vertices v<sub>4</sub> and v<sub>7</sub> are adjacent'},
+    {label: 'Complement of C<sub>7</sub>', G: coC7, chi: 4, chif: '7/2', start: [0, 1, 2, 4, 5], gname: 'the graph',
+      about: 'the complement of the cycle with seven vertices: v<sub>i</sub> and v<sub>j</sub> are adjacent unless they are consecutive around the circle'}];
+  for (const ex of EXS) { ex.k = omega(ex.G); ex.Q = kCliques(ex.G, ex.k); ex.sets = maximalStableSets(ex.G); ex.nCert = countCertificates(ex.G, ex.k, ex.Q); }
+  const st = {ex: 0, sel: null, found: null, step: null};
   const setStr = Q => '{' + Q.map(v => v + 1).join(', ') + '}';
   const segButtons = (box, items, cur, onPick) => {
     box.innerHTML = '';
@@ -127,91 +205,147 @@
       box.appendChild(b);
     });
   };
-  const pick = i => { st.ex = i; const ex = EXS[i]; st.sel = new Set(ex.start === 'all' ? ex.Q.map((_, j) => j) : ex.start); st.found = null; draw(); };
+  const reset = () => { st.sel = new Set(EXS[st.ex].start); st.found = null; st.step = st.step === null ? null : 1; draw(); };
+  const pick = i => { st.ex = i; reset(); };
+  const changed = () => { st.found = null; if (st.step !== null) st.step = 1; draw(); };
   segButtons($('pcEx'), EXS, 0, pick);
-  $('pcFind').addEventListener('click', () => { const ex = EXS[st.ex], r = eliminate(ex.G, ex.k, ex.Q); st.sel = new Set(r ? combToIdx(r.comb, ex.Q.length) : []); st.found = r ? 'yes' : 'no'; draw(); });
-  $('pcAll').addEventListener('click', () => { st.sel = new Set(EXS[st.ex].Q.map((_, j) => j)); st.found = null; draw(); });
-  $('pcNone').addEventListener('click', () => { st.sel = new Set(); st.found = null; draw(); });
+  $('pcFind').addEventListener('click', () => { const ex = EXS[st.ex], r = eliminate(ex.G, ex.k, ex.Q); st.sel = new Set(r ? combToIdx(r.comb, ex.Q.length) : []); st.found = r ? 'yes' : 'no'; if (st.step !== null) st.step = 1; draw(); });
+  $('pcAll').addEventListener('click', () => { st.sel = new Set(EXS[st.ex].Q.map((_, j) => j)); changed(); });
+  $('pcNone').addEventListener('click', () => { st.sel = new Set(); changed(); });
+  $('pcReset').addEventListener('click', reset);
+  const stepBtn = $('pcStep');
+  stepBtn.addEventListener('click', () => { st.step = st.step === null ? 1 : null; stepBtn.setAttribute('aria-pressed', String(st.step !== null)); draw(); });
   const svg = $('pcSvg');
+
+  // highlight on hover: a clique of the list (its vertices), or a vertex (the chosen cliques that contain it)
+  function hl(on) {
+    const ex = EXS[st.ex];
+    svg.classList.toggle('pc-hl', !!on);
+    svg.querySelectorAll('.pc-q.hl, .pc-v.hl').forEach(e => e.classList.remove('hl'));
+    $('pcQ').querySelectorAll('.pc-chip.hl').forEach(e => e.classList.remove('hl'));
+    if (!on) return;
+    const js = on.j !== undefined ? [on.j] : ex.Q.map((Q, j) => j).filter(j => st.sel.has(j) && ex.Q[j].includes(on.v));
+    const vset = new Set(on.j !== undefined ? ex.Q[on.j] : [on.v]);
+    for (const j of js) {
+      const q = svg.querySelector(`.pc-q[data-j="${j}"]`); if (q) q.classList.add('hl');
+      const c = $('pcQ').querySelector(`.pc-chip[data-j="${j}"]`); if (c) c.classList.add('hl');
+    }
+    svg.querySelectorAll('.pc-v').forEach(g => { if (vset.has(+g.dataset.v)) g.classList.add('hl'); });
+  }
 
   function draw() {
     const ex = EXS[st.ex], G = ex.G, k = ex.k, P = G.P;
-    const fam = [...st.sel].sort((a, b) => a - b).map(j => ex.Q[j]);
-    const C = classify(G, k, fam);
+    const idx = [...st.sel].sort((a, b) => a - b), fam = idx.map(j => ex.Q[j]);
+    const X = explain(G, k, fam, ex.gname), C = X.C;
+    const level = X.cert && st.step !== null ? st.step : 4; // how much of the argument the figure shows
+    const [u, w] = C.O;
+    const red = new Set(), notRed = new Set();
+    if (X.cert && level >= 1) {
+      if (C.type === 'b') { red.add(u); if (level >= 3) notRed.add(w); }
+      if (C.type === 'c') notRed.add(u);
+      if (C.type === 'd') { notRed.add(u); notRed.add(w); }
+    }
+    const showParity = !X.cert || level >= 3;
     // drawing
     svg.innerHTML = '';
-    const xs = P.map(p => p[0]), ys = P.map(p => p[1]), pad = 46;
+    svg.dataset.step = String(level);
+    const xs = P.map(p => p[0]), ys = P.map(p => p[1]), pad = 52;
     const minX = Math.min(...xs) - pad, minY = Math.min(...ys) - pad;
     svg.setAttribute('viewBox', `${minX} ${minY} ${Math.max(...xs) - minX + pad} ${Math.max(...ys) - minY + pad}`);
     const cx = xs.reduce((s, x) => s + x, 0) / G.n, cy = ys.reduce((s, y) => s + y, 0) / G.n;
     const gq = el('g', {}, svg);
-    [...st.sel].sort((a, b) => a - b).forEach(j => {
+    idx.forEach(j => {
       const Q = ex.Q[j], col = PAL[j % PAL.length];
-      if (k === 2) el('line', {x1: P[Q[0]][0], y1: P[Q[0]][1], x2: P[Q[1]][0], y2: P[Q[1]][1], stroke: col, 'stroke-width': 9, 'stroke-linecap': 'round', opacity: 0.45}, gq);
+      if (k === 2) el('line', {x1: P[Q[0]][0], y1: P[Q[0]][1], x2: P[Q[1]][0], y2: P[Q[1]][1], stroke: col, class: 'pc-q', 'data-j': j}, gq);
       else {
         // shrink each triangle towards its centroid, so that triangles sharing an edge stay distinguishable
         const mx = Q.reduce((s, v) => s + P[v][0], 0) / k, my = Q.reduce((s, v) => s + P[v][1], 0) / k;
         const pts = Q.map(v => [mx + 0.86 * (P[v][0] - mx), my + 0.86 * (P[v][1] - my)].map(z => z.toFixed(1)).join(',')).join(' ');
-        el('polygon', {points: pts, fill: col, 'fill-opacity': 0.2, stroke: col, 'stroke-width': 1.6, 'stroke-linejoin': 'round'}, gq);
+        el('polygon', {points: pts, fill: col, stroke: col, class: 'pc-q', 'data-j': j}, gq);
       }
     });
     const ge = el('g', {}, svg);
     for (const [a, b] of G.E) el('line', {x1: P[a][0], y1: P[a][1], x2: P[b][0], y2: P[b][1], class: 'pc-e'}, ge);
-    if (C.type === 'b') el('line', {x1: P[C.O[0]][0], y1: P[C.O[0]][1], x2: P[C.O[1]][0], y2: P[C.O[1]][1], class: 'pc-uw'}, ge);
+    if (C.type === 'b' && level >= 3) el('line', {x1: P[u][0], y1: P[u][1], x2: P[w][0], y2: P[w][1], class: 'pc-uw'}, ge);
     const gv = el('g', {}, svg);
     for (let v = 0; v < G.n; v++) {
-      const [x, y] = P[v], odd = C.d[v] % 2 === 1, g = el('g', {class: 'pc-v' + (odd ? ' odd' : '')}, gv);
-      el('circle', {cx: x, cy: y, r: 15}, g);
+      const [x, y] = P[v], odd = C.d[v] % 2 === 1;
+      const g = el('g', {class: 'pc-v' + (showParity && odd ? ' odd' : '') + (red.has(v) ? ' red' : '') + (notRed.has(v) ? ' notred' : ''), 'data-v': v}, gv);
+      if (showParity && odd) el('circle', {cx: x, cy: y, r: 21, class: 'pc-ring'}, g);
+      el('circle', {cx: x, cy: y, r: 15, class: 'pc-dot'}, g);
       el('text', {x, y: y + 4.5}, g).textContent = String(v + 1);
       let dx = x - cx, dy = y - cy; const L = Math.hypot(dx, dy);
-      if (L < 1) { dx = 0.75; dy = 0.66; } else { dx /= L; dy /= L; } // d_v outside the drawing; the hub of the wheel: lower right
+      if (L < 1) { dx = 0.75; dy = 0.66; } else { dx /= L; dy /= L; } // count outside the drawing; the hub of the wheel: lower right
       if (G.L && G.L[v]) [dx, dy] = G.L[v];
-      const t = el('text', {x: x + dx * 30, y: y + dy * 30 + 4, class: 'pc-d' + (odd ? ' odd' : '')}, gv); t.textContent = 'd=' + C.d[v];
-      el('title', {}, g).textContent = `v${v + 1}: d = ${C.d[v]}` + (odd ? ' (odd)' : ' (even)');
+      const bx = x + dx * 36, by = y + dy * 36, label = '×' + C.d[v];
+      const b = el('g', {class: 'pc-d' + (showParity && odd ? ' odd' : '') + (C.d[v] ? '' : ' zero')}, g);
+      el('rect', {x: bx - 15, y: by - 10, width: 30, height: 20, rx: 10}, b);
+      el('text', {x: bx, y: by + 4.5}, b).textContent = label;
+      el('title', {}, g).textContent = `v${v + 1} occurs in ${C.d[v]} of the selected ${k === 2 ? 'edges' : k === 3 ? 'triangles' : 'cliques'}` + (C.d[v] % 2 ? ' (odd)' : ' (even)');
+      g.addEventListener('mouseenter', () => hl({v}));
+      g.addEventListener('mouseleave', () => hl(null));
     }
     // chips: the k-cliques
     const box = $('pcQ'); box.innerHTML = '';
     ex.Q.forEach((Q, j) => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'pc-chip';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'pc-chip'; b.dataset.j = j;
       b.setAttribute('aria-pressed', String(st.sel.has(j)));
       b.innerHTML = `<span class="gm-dot" style="background:${st.sel.has(j) ? PAL[j % PAL.length] : '#d7d5ca'}"></span>${setStr(Q)}`;
-      b.addEventListener('click', () => { st.sel.has(j) ? st.sel.delete(j) : st.sel.add(j); st.found = null; draw(); });
+      b.addEventListener('click', () => { st.sel.has(j) ? st.sel.delete(j) : st.sel.add(j); changed(); });
+      for (const [a, f] of [['mouseenter', () => hl({j})], ['mouseleave', () => hl(null)], ['focus', () => hl({j})], ['blur', () => hl(null)]]) b.addEventListener(a, f);
       box.appendChild(b);
     });
-    // panel
-    const name = k === 2 ? 'edges' : k === 3 ? 'triangles' : k + '-cliques';
-    $('pcSize').textContent = `${G.n} vertices · ${G.E.length} edges · clique number ${k} · chromatic number ${ex.chi}`;
-    $('pcQh').innerHTML = `The ${ex.Q.length} ${name} (k = ${k}): choose the family`;
-    const oddList = C.O.length ? C.O.map(vs).join(', ') : 'none';
-    let html = `<p>m = <b>${C.m}</b> ${C.m % 2 ? '(odd)' : '(even)'} · vertices with d<sub>v</sub> odd: <b>${oddList}</b></p>`;
-    if (st.found === 'no') html += `<p class="gm-warn">The elimination finds no certificate: the bound stays at ${k}.</p>`;
-    else if (st.found === 'yes') html += `<p>The elimination over GF(2) selected the highlighted ${name}: the sum of their equations gives the certificate.</p>`;
-    let bound = k;
-    if (!C.m) html += `<p>Choose ${name} in the list, or press <b>Find a certificate</b>.</p>`;
-    else if (C.type) {
-      bound = k + 1;
-      const [u, w] = C.O;
-      if (C.type === 'b') html += `<p><b>Edge certificate</b> (type (b)): m is even and the only odd vertices are the ends of the edge ${vs(u)}${vs(w)}. In a coloring with ${k} colors, the class of ${vs(u)} does not contain ${vs(w)}, so it contains one vertex of O, an odd number, while m is even: no coloring with ${k} colors exists.</p>`;
-      else if (C.type === 'a') html += `<p><b>Type (a)</b>: m is odd and no vertex has d<sub>v</sub> odd. Every color class of a coloring with ${k} colors would contain an odd number of vertices of O, which is empty: no coloring with ${k} colors exists.</p>`;
-      else if (C.type === 'c') html += `<p><b>Type (c)</b>: m is odd and ${vs(u)} is the only odd vertex. Every color class of a coloring with ${k} colors would contain ${vs(u)}, which has only one color: no coloring with ${k} colors exists.</p>`;
-      else html += `<p><b>Type (d)</b>: m is odd and ${vs(u)}, ${vs(w)} are the only odd vertices. Every color class of a coloring with ${k} colors would contain exactly one of them, so the two vertices would carry all the ${k} colors: no coloring with ${k} colors exists.</p>`;
-      const formula = {a: 'd / (m − 1)', b: `(d + e<sub>${u + 1}</sub> + e<sub>${w + 1}</sub>) / m`, c: `(d − e<sub>${u + 1}</sub>) / (m − 1)`, d: `(d − e<sub>${u + 1}</sub> − e<sub>${w + 1}</sub>) / (m − 1)`}[C.type];
-      html += `<p>Dual solution π = ${formula}:</p><div class="gm-tw"><table class="gm-t pc-pi"><thead><tr><th>v</th>` + C.d.map((_, v) => `<th>${v + 1}</th>`).join('') + '</tr></thead><tbody>';
-      html += '<tr><td>d<sub>v</sub></td>' + C.d.map(x => `<td>${x}</td>`).join('') + '</tr>';
-      html += '<tr><td>π<sub>v</sub></td>' + C.num.map(x => `<td>${fstr(x, C.den)}</td>`).join('') + '</tr></tbody></table></div>';
-      const chk = dualCheck(G, C.num, C.den, ex.sets);
-      html += `<p>Checked in the page: each of the ${chk.count} maximal stable sets of the graph has π-weight at most 1 (largest: ${fstr(chk.best, C.den)}), so π is dual feasible, and χ<sub>f</sub> ≥ Σπ = <b>${fstr(C.sum, C.den)}</b>` + (fstr(C.sum, C.den) === ex.chif ? `, the fractional chromatic number of this graph` : ` (here χ<sub>f</sub> = ${ex.chif})`) + `.</p>`;
-      if (!chk.ok) html += '<p class="gm-warn">π is not dual feasible.</p>';
+    // side panel
+    const nm = k === 2 ? 'edges' : k === 3 ? 'triangles' : k + '-cliques';
+    $('pcSize').textContent = `${G.n} vertices · ${G.E.length} edges · largest cliques: ${k} vertices · chromatic number ${ex.chi}`;
+    $('pcQh').innerHTML = `The ${ex.Q.length} ${nm} of the graph: click to select`;
+    $('pcBound').innerHTML = X.cert ? (level >= 4 ? `χ ≥ ${k + 1}` : `χ ≥ ${k} <span class="pc-bsub">so far: the clique bound</span>`) : `χ ≥ ${k} <span class="pc-bsub">the clique bound</span>`;
+    $('pcCount').innerHTML = `<p class="pc-h">Occurrences in the ${C.m} selected ${C.m === 1 ? nm.slice(0, -1) : nm}</p><div class="gm-tw pc-dt"><table class="gm-t pc-pi"><thead><tr><th>Vertex</th>` +
+      C.d.map((_, v) => `<th>v<sub>${v + 1}</sub></th>`).join('') + '</tr></thead><tbody><tr><td>Occurs</td>' +
+      C.d.map(x => `<td class="${x % 2 ? 'odd' : ''}">${x}</td>`).join('') + '</tr></tbody></table></div>';
+    let html = '';
+    if (st.found === 'yes') html += `<p class="pc-note">The elimination over GF(2) (Section 03) selected these ${nm}.</p>`;
+    if (X.cert) {
+      const n = st.step === null ? 4 : st.step;
+      html += '<ol class="pc-steps">' + ['Assume a coloring with ' + num(k) + ' colors', 'Count the occurrences of one color', 'Use the parity of the occurrences', 'Derive the contradiction']
+        .map((t, i) => `<li class="${i < n ? '' : 'off'}${i === n - 1 && st.step !== null ? ' cur' : ''}"><b>${t}.</b> ${X.steps[i]}</li>`).join('') + '</ol>';
+      if (st.step !== null) html += `<div class="pc-btns"><button type="button" class="tab" id="pcPrev"${n <= 1 ? ' disabled' : ''}>Previous step</button><button type="button" class="tab" id="pcNext"${n >= 4 ? ' disabled' : ''}>Next step</button></div>`;
+      if (n >= 4) html += `<p class="pc-interp">${X.interp}</p>`;
     } else {
-      let why;
-      if (C.m % 2 === 0 && C.O.length === 2) why = `m is even, but ${vs(C.O[0])} and ${vs(C.O[1])} are not adjacent, so one color class may contain both of them.`;
-      else if (C.m % 2 === 0) why = C.O.length ? 'm is even, and the odd vertices are not the two ends of an edge.' : 'm is even and no vertex is odd: every color class can meet O in an even number, zero, of vertices.';
-      else why = `m is odd, and O has ${C.O.length} ≥ k = ${k} vertices, enough for one in each of the ${k} color classes.`;
-      html += `<p>Not a certificate: ${why}</p>`;
+      html += X.why.map(p => `<p>${p}</p>`).join('');
+      if (C.m) {
+        if (st.found === 'no' || ex.nCert === 0) html += `<p>No family of the ${nm} of this graph gives a contradiction of this kind. This does not mean that the graph can be colored with ${k} colors: the parity argument can prove that more colors are needed, never that fewer suffice.</p>`;
+        else if (ex.nCert) html += `<p>Other families of the ${nm} of this graph do give a contradiction: add or remove some ${nm}, or press <b>Find a certificate</b>. Not finding one in the current selection says nothing about the colorings of the graph.</p>`;
+      }
     }
-    $('pcBound').innerHTML = `χ ≥ ${bound}`;
     $('pcPanel').innerHTML = html;
-    $('pcCap').innerHTML = `The graph is ${ex.about}. Click a clique in the list to add it to the family or remove it. Each vertex shows d<sub>v</sub>, the number of chosen cliques that contain it; vertices with d<sub>v</sub> odd are red` + (C.type === 'b' ? ', and the dashed red line is the edge of the certificate' : '') + '. <b>Find a certificate</b> runs the elimination over GF(2) on all the cliques, in the order of the list, and selects the first certificate it finds.';
+    stepBtn.disabled = !X.cert;
+    if ($('pcPrev')) $('pcPrev').addEventListener('click', () => { st.step--; draw(); });
+    if ($('pcNext')) $('pcNext').addEventListener('click', () => { st.step++; draw(); });
+    drawDual(ex, X);
+    $('pcCap').innerHTML = `The graph is ${ex.about}. Click ${k === 2 ? 'an edge' : 'a triangle'} in the list to add it to the family or to remove it; point at ${k === 2 ? 'an edge' : 'a triangle'} or at a vertex to see which vertices and ${nm} it involves. The badge next to each vertex counts the selected ${nm} that contain it; a ring marks an odd count. In the argument, a red vertex is red in the assumed coloring, a dashed red border marks a vertex that cannot be red` + (C.type === 'b' ? ', and the dashed red line is the edge that forbids it' : '') + `. <b>Find a certificate</b> runs the elimination of Section 03 on all the ${nm}.`;
+  }
+
+  function drawDual(ex, X) {
+    const C = X.C, G = ex.G, k = ex.k, box = $('pcDual');
+    if (!X.cert) { box.innerHTML = '<p>The current selection does not prove that more colors are needed, so it gives no dual solution. Select a family that does, or press <b>Find a certificate</b>.</p>'; return; }
+    const [u, w] = C.O;
+    const formula = {a: 'd<sub>v</sub> / (m − 1)', b: `(d<sub>v</sub> + 1) / m for v ∈ {v<sub>${u + 1}</sub>, v<sub>${w + 1}</sub>}, and d<sub>v</sub> / m otherwise`,
+      c: `(d<sub>v</sub> − 1) / (m − 1) for v = v<sub>${u + 1}</sub>, and d<sub>v</sub> / (m − 1) otherwise`,
+      d: `(d<sub>v</sub> − 1) / (m − 1) for v ∈ {v<sub>${u + 1}</sub>, v<sub>${w + 1}</sub>}, and d<sub>v</sub> / (m − 1) otherwise`}[C.type];
+    const chk = dualCheck(G, C.num, C.den, ex.sets);
+    const sum = fstr(C.sum, C.den), extra = fstr(C.sum - k * C.den, C.den);
+    let h = `<p>The argument above needs no linear programming. The same family also gives an explicit solution of the dual of the linear relaxation of the set-covering formulation: a weight π<sub>v</sub> ≥ 0 on each vertex such that every stable set has total weight at most 1. Any such π proves χ<sub>f</sub> ≥ Σ<sub>v</sub> π<sub>v</sub>, where χ<sub>f</sub> is the fractional chromatic number, the value of the relaxation.</p>`;
+    h += `<p><b>Weights.</b> With m = ${C.m} and the counts d<sub>v</sub> of the figure, π<sub>v</sub> = ${formula}:</p>`;
+    h += '<div class="gm-tw"><table class="gm-t pc-pi"><thead><tr><th>Vertex</th>' + C.d.map((_, v) => `<th>v<sub>${v + 1}</sub></th>`).join('') + '</tr></thead><tbody>';
+    h += '<tr><td>d<sub>v</sub></td>' + C.d.map(x => `<td>${x}</td>`).join('') + '</tr>';
+    h += '<tr><td>π<sub>v</sub></td>' + C.num.map(x => `<td>${fstr(x, C.den)}</td>`).join('') + '</tr></tbody></table></div>';
+    h += `<p><b>Sum of the weights.</b> Σ<sub>v</sub> π<sub>v</sub> = ${sum} = ${k} + ${extra}.</p>`;
+    const items = ex.sets.map(S => { const s = S.reduce((t, v) => t + C.num[v], 0); return `<li${s === chk.best ? ' class="max"' : ''}>{${S.map(v => v + 1).join(', ')}}: ${fstr(s, C.den)}</li>`; }).join('');
+    h += `<p><b>Check on the stable sets.</b> It is enough to check the ${chk.count} maximal stable sets of the graph, since removing vertices from a stable set never increases its weight. Their weights are:</p><ul class="pc-sets">${items}</ul>`;
+    h += chk.ok ? `<p>The largest is ${fstr(chk.best, C.den)} ≤ 1, so π is a feasible dual solution.</p>` : '<p class="gm-warn">π is not dual feasible.</p>';
+    h += `<p><b>From the fractional bound to the integer bound.</b> χ<sub>f</sub> ≥ ${sum}` + (sum === ex.chif ? `, which is the fractional chromatic number of this graph` : ` (here χ<sub>f</sub> = ${ex.chif})`) + `. Since χ is an integer and χ ≥ χ<sub>f</sub>, rounding up gives χ ≥ ⌈${sum}⌉ = ${k + 1}, the bound of the parity argument.</p>`;
+    box.innerHTML = h;
   }
   pick(0);
 })();

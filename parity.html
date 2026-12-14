@@ -6,7 +6,7 @@
 <title>The parity clique bound — BPCOL+: Exact Graph Coloring by Branch-and-Price</title>
 <meta name="description" content="The parity clique bound: a lower bound on the chromatic number that counts the cliques of a graph modulo 2. Each certificate gives an explicit dual solution of the linear relaxation, before the column generation starts. With it, BPCOL+ solves ash608GPIA and ash958GPIA in less than one second.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=202612141800">
+<link rel="stylesheet" href="assets/style.css?v=202612142100">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -32,11 +32,11 @@
   <h1>Cliques counted modulo 2: one more color, <em>before the column generation.</em></h1>
   <p class="lead">A lower bound computed in the preprocessing of BPCOL+. When the best lower bound is the size k of a clique, it looks for a family of cliques with k vertices whose counts modulo 2 rule out every coloring with k colors. Each certificate gives an explicit solution of the dual of the linear relaxation, so the bound is available before the column generation starts, at a small cost. With it, BPCOL+ solves ash608GPIA and ash958GPIA in less than one second.</p>
   <div class="callout gm-callout"><p class="label">Not yet in the arXiv version</p><p>The bound will be in the revised version of the paper and in the next release of the code. The results on this page have been confirmed by an independent run of the new version of the code; the complete results will come from the final campaign of the paper. The first new bound, the <a href="bound.html">generalized Mycielski bound</a>, has its own page.</p></div>
-  <nav class="toc" aria-label="On this page"><a href="#why">Why another bound</a><a href="#parity">The parity argument</a><a href="#elimination">Finding certificates</a><a href="#dual">A dual solution</a><a href="#results">Results</a><a href="#literature">Literature and proofs</a></nav>
+  <nav class="toc" aria-label="On this page"><a href="#why">Why improve the clique bound</a><a href="#parity">The parity argument</a><a href="#elimination">Finding certificates</a><a href="#dual">A dual solution</a><a href="#results">DIMACS instances</a><a href="#literature">Literature and proofs</a></nav>
 </section>
 
 <section class="wrap msec" id="why"><div class="prose">
-  <p class="eyebrow">01 / Why another bound</p>
+  <p class="eyebrow">01 / Why the clique bound can be improved</p>
   <h2>When the best bound is a clique.</h2>
   <p>In the preprocessing, BPCOL+ computes four lower bounds on the chromatic number χ and keeps the largest: the clique bound, the size of a clique found within a fixed budget of operations; the Mycielski bound of Hebrard and Katsirelos (2020); the <a href="bound.html">generalized Mycielski bound</a>; and the parity clique bound of this page. The first three are computed first. When the largest of them is the size k of the clique, the parity clique bound tries to prove χ ≥ k + 1.</p>
   <p>The linear relaxation of the set-covering formulation can prove the same: its value is the fractional chromatic number χ<sub>f</sub>, and χ ≥ ⌈χ<sub>f</sub>⌉. But χ<sub>f</sub> is known only at the end of the column generation of the root node. The parity clique bound obtains part of this information before the column generation starts: if the initial heuristic then finds a coloring with k + 1 colors, the instance is solved at once.</p>
@@ -46,12 +46,9 @@
 <div class="wrap msec" id="parity">
   <div class="prose">
     <p class="eyebrow">02 / The parity argument</p>
-    <h2>Every color class meets every k-clique once.</h2>
-    <p>Call <em>k-cliques</em> the cliques with k vertices. Let <span class="scr">𝒬</span> be a family of m distinct k-cliques, let d<sub>v</sub> be the number of members of <span class="scr">𝒬</span> that contain the vertex v, and let O be the set of the vertices with d<sub>v</sub> odd.</p>
-    <p>In a coloring with k colors, every color class B contains exactly one vertex of each k-clique. Hence</p>
-    <p class="formula-line">Σ<sub>v ∈ B</sub> d<sub>v</sub> = m,</p>
-    <p>and the number of vertices of B with d<sub>v</sub> odd, |B ∩ O|, has the parity of m. The family <span class="scr">𝒬</span> is an <em>edge certificate</em> if m is even and O = {u, w} for an edge uw. An edge certificate excludes the colorings with k colors: the color class of u does not contain w, because u and w are adjacent, so it contains exactly one vertex of O, an odd number, while m is even.</p>
-    <p>The figure starts from the Moser spindle, which has 7 vertices, 11 edges and largest cliques of three vertices. Its four triangles cover v<sub>4</sub> and v<sub>7</sub> once and the other vertices twice: m = 4 is even and O = {v<sub>4</sub>, v<sub>7</sub>} is an edge, so the graph has no coloring with three colors, and χ ≥ 4. Remove a triangle, or choose another graph, to see when the argument fails.</p>
+    <h2>Count the occurrences of one color.</h2>
+    <p>Suppose that a graph can be colored with three colors. Every triangle must contain exactly one vertex of each color. If we select four triangles and count how many times a red vertex occurs in them, counting repeated occurrences separately, the answer must therefore be four. But what if the structure of the selected triangles forces this number to be odd? This contradiction proves that at least four colors are needed.</p>
+    <p>The figure applies this argument to four small graphs, from the simplest to the most intricate. Each example starts from a family of cliques that gives a contradiction, explained next to the graph with its actual vertices and counts. Click the edges or triangles in the list to change the family, and see when the argument works and when it does not.</p>
   </div>
   <figure class="zfig gm-fig" id="pcFig">
     <div class="z-ctl">
@@ -63,13 +60,21 @@
       <div class="gm-side">
         <p class="pc-h" id="pcQh"></p>
         <div class="pc-chips" id="pcQ" role="group" aria-label="The cliques of the family"></div>
-        <div class="pc-btns"><button type="button" class="tab" id="pcFind">Find a certificate</button><button type="button" class="tab" id="pcAll">All</button><button type="button" class="tab" id="pcNone">None</button></div>
+        <div class="pc-btns"><button type="button" class="tab" id="pcFind">Find a certificate</button><button type="button" class="tab" id="pcAll">All</button><button type="button" class="tab" id="pcNone">None</button><button type="button" class="tab" id="pcReset">Reset example</button><button type="button" class="tab" id="pcStep" aria-pressed="false">Step-by-step explanation</button></div>
         <p class="gm-bound" id="pcBound" aria-live="polite"></p>
-        <div id="pcPanel" class="gm-panel"></div>
+        <div id="pcPanel" class="gm-panel" aria-live="polite"></div>
+        <div id="pcCount"></div>
       </div>
     </div>
+    <details class="pc-dual"><summary>From the parity argument to a dual solution</summary><div id="pcDual"></div></details>
     <figcaption><span class="fig-no">FIG. 01</span><span id="pcCap"></span></figcaption>
   </figure>
+  <div class="prose">
+    <p><b>The general argument.</b> Call <em>k-cliques</em> the cliques with k vertices, and suppose that the largest cliques of the graph have k vertices. Let <span class="scr">𝒬</span> be a family of m distinct k-cliques, let d<sub>v</sub> be the number of members of <span class="scr">𝒬</span> that contain the vertex v, and let O be the set of the vertices with d<sub>v</sub> odd. In a coloring with k colors, every color class B contains exactly one vertex of each k-clique. Hence</p>
+    <p class="formula-line">Σ<sub>v ∈ B</sub> d<sub>v</sub> = m,</p>
+    <p>and the number of vertices of B with d<sub>v</sub> odd, |B ∩ O|, has the parity of m. The family gives a contradiction, and therefore χ ≥ k + 1, in four ways, which are the four types of certificates of the next section:</p>
+    <p>(a) m is odd and O is empty: no color class can contain an odd number of vertices of O (the cycle C<sub>5</sub>, with its five edges). (b) m is even and O = {u, w} for an edge uw: the color class of u does not contain w, so it contains exactly one vertex of O (the wheel W<sub>5</sub> and the Moser spindle). Such a family is called an <em>edge certificate</em>. (c) m is odd and O = {u}: a color class that does not contain u contains no vertex of O (the complement of C<sub>7</sub>). (d) m is odd, O = {u, w} and k ≥ 3: a color class that contains neither u nor w contains no vertex of O.</p>
+  </div>
 </div>
 </section>
 
@@ -107,7 +112,7 @@
   <p class="formula-line">π<sub>v</sub> = (d<sub>v</sub> + 1) / m for v ∈ {u, w}, &nbsp; π<sub>v</sub> = d<sub>v</sub> / m otherwise.</p>
   <p>Then π is a feasible solution of the dual of the linear relaxation of the set-covering formulation: every stable set S has Σ<sub>v ∈ S</sub> π<sub>v</sub> ≤ 1. Indeed, S meets each clique in at most one vertex, so Σ<sub>v ∈ S</sub> d<sub>v</sub> ≤ m; and if S contains u or w, it contains exactly one of them, so |S ∩ O| = 1 while m is even, and the sum, which has the parity of |S ∩ O|, is odd and therefore at most m − 1; adding the 1 of u or w gives at most m, and Σ<sub>v ∈ S</sub> π<sub>v</sub> ≤ 1. Since Σ<sub>v</sub> d<sub>v</sub> = km,</p>
   <p class="formula-line">χ<sub>f</sub> ≥ Σ<sub>v</sub> π<sub>v</sub> = k + 2/m.</p>
-  <p>The vector π is a certificate of the bound that can be checked without the elimination. It also has a polyhedral interpretation. In the incidence variables y of a stable set, the inequalities Σ<sub>v ∈ Q</sub> y<sub>v</sub> ≤ 1, Q ∈ <span class="scr">𝒬</span>, and y<sub>u</sub> + y<sub>w</sub> ≤ 1 are valid; their sum has even coefficients and the odd right-hand side m + 1, and dividing it by 2 and rounding down the right-hand side gives the inequality (m/2) Σ<sub>v</sub> π<sub>v</sub> y<sub>v</sub> ≤ m/2, a {0, ½}-Chvátal–Gomory cut (Caprara and Fischetti 1996). Its coefficients, divided by m/2, are the values π<sub>v</sub>. The other three types also give dual solutions with value larger than k, listed in the table above.</p>
+  <p>The panel below the figure of Section 02 computes π for the selected family and checks it on every maximal stable set of the graph. The vector π is a certificate of the bound that can be checked without the elimination. It also has a polyhedral interpretation. In the incidence variables y of a stable set, the inequalities Σ<sub>v ∈ Q</sub> y<sub>v</sub> ≤ 1, Q ∈ <span class="scr">𝒬</span>, and y<sub>u</sub> + y<sub>w</sub> ≤ 1 are valid; their sum has even coefficients and the odd right-hand side m + 1, and dividing it by 2 and rounding down the right-hand side gives the inequality (m/2) Σ<sub>v</sub> π<sub>v</sub> y<sub>v</sub> ≤ m/2, a {0, ½}-Chvátal–Gomory cut (Caprara and Fischetti 1996). Its coefficients, divided by m/2, are the values π<sub>v</sub>. The other three types also give dual solutions with value larger than k, listed in the table above.</p>
   <p>Hence, the parity clique bound never exceeds ⌈χ<sub>f</sub>⌉, the bound of the root node when the column generation is solved to optimality. It can be smaller: in the disjoint union of a triangle and of the Mycielskian of the Mycielskian of C<sub>5</sub>, which has no triangle, k = 3, the only triangle gives no certificate, and χ<sub>f</sub> &gt; 3. Its benefit is that it is available before the column generation, at a small cost.</p>
   <p><b>An example.</b> The clique bound of ash958GPIA, which has 1,916 vertices, is 3. The graph has an edge certificate with eight triangles, found by a separate computation, for which π has value ¼ on 13 vertices and 0 on the others, so that χ<sub>f</sub> ≥ 13/4 and χ ≥ 4. BPCOL+ returns a different edge certificate, with 14 triangles, whose dual solution has value 3 + 1/7 and proves the same bound χ ≥ 4. The eight triangles, with the numbering of the DIMACS file, are {123, 130, 138}, {123, 128, 154}, {124, 125, 206}, {124, 127, 153}, {125, 130, 142}, {135, 138, 153}, {135, 142, 151} and {151, 154, 206}: vertices 127 and 128, which are adjacent, are covered once, and the other eleven vertices twice.</p>
 </div></div>
@@ -115,7 +120,7 @@
 
 <section class="wrap msec" id="results">
   <div class="prose">
-    <p class="eyebrow">05 / Results</p>
+    <p class="eyebrow">05 / Application to the DIMACS instances</p>
     <h2>Three DIMACS instances closed before the column generation.</h2>
     <p>On DSJC125.1, ash608GPIA and ash958GPIA, the parity clique bound raises the lower bound of the preprocessing to the chromatic number. BPCOL+ then solves them as soon as the initial heuristic finds an optimal coloring, in less than one second each. These results have been confirmed by an independent run of the new version of the code on a different machine. The complete results, on all the DIMACS and Erdős–Rényi instances, will come from the final computational campaign of the paper.</p>
   </div>
@@ -152,6 +157,6 @@
   </div>
 </footer>
 <script src="assets/site.js"></script>
-<script src="assets/parity.js"></script>
+<script src="assets/parity.js?v=202612142100"></script>
 </body>
 </html>
