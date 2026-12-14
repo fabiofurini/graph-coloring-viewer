@@ -393,6 +393,14 @@ textarea{background:var(--paper);border:1px solid #cecec3;border-radius:4px;padd
 .gm-table td,.gm-table th{white-space:nowrap}
 @media (max-width:860px){.gm-grid{grid-template-columns:1fr}}
 .gm-news{margin:22px 0 26px}
+.gm-small{max-width:760px;margin-bottom:34px}
+.gm-table th .nt,.pending th .nt{text-transform:none}
+.pc-pi th{text-transform:none;letter-spacing:0;font-family:var(--serif);font-size:14px;font-weight:400}
+.gm-hom{width:100%;max-width:640px;margin:0 auto}
+.gm-hom-l text{font-family:var(--serif);font-size:15px;fill:var(--muted);text-anchor:middle}
+.gm-hom-f line{stroke:var(--ink);stroke-width:1.6}
+.gm-hom-f path{fill:var(--ink)}
+.gm-hom-f text{font-family:var(--serif);font-style:italic;font-size:20px;fill:var(--ink);text-anchor:middle}
 .gm-news a{color:var(--red);text-decoration:underline;text-underline-offset:3px}
 /* parity.html: the parity clique bound */
 .pc-e{stroke:#b9b5a6;stroke-width:1.4}

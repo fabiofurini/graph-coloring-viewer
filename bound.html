@@ -6,7 +6,7 @@
 <title>The generalized Mycielski bound — BPCOL+: Exact Graph Coloring by Branch-and-Price</title>
 <meta name="description" content="The generalized Mycielski bound: a lower bound on the chromatic number that finds in a graph the image of a generalized Mycielskian of a clique. With it, BPCOL+ solves all the Insertions and FullIns instances of DIMACS, and proves the chromatic number of 1-Insertions_6 and 3-Insertions_5.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=202612141800">
+<link rel="stylesheet" href="assets/style.css?v=202612142100">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -32,33 +32,38 @@
   <h1>Generalized Mycielskians: a bound that closes the <em>Insertions.</em></h1>
   <p class="lead">We have developed a new lower bound on the chromatic number for the preprocessing of BPCOL+. It looks in the graph for the image of a generalized Mycielskian of a clique. With it, BPCOL+ solves all the 25 Insertions and FullIns instances of DIMACS in less than one second each, and, together with the known upper bounds, establishes the chromatic numbers of two DIMACS instances introduced in 2002 that had remained open for over two decades: 1-Insertions_6 and 3-Insertions_5, closed on 13 December 2026.</p>
   <div class="callout gm-callout"><p class="label">Not yet in the arXiv version</p><p>The bound will be in the revised version of the paper and in the next release of the code. The results on this page have been confirmed by an independent run of the new version of the code; the complete results will come from the final campaign of the paper. The <a href="parity.html">parity clique bound</a>, a parity-based preprocessing bound, has its own page.</p></div>
-  <nav class="toc" aria-label="On this page"><a href="#why">Why a new bound</a><a href="#construction">Generalized Mycielskians</a><a href="#bound">The bound, step by step</a><a href="#insertions">Why the Insertions</a><a href="#results">Results on DIMACS</a><a href="#proofs">Proofs</a></nav>
+  <nav class="toc" aria-label="On this page"><a href="#why">Why clique bounds can be weak</a><a href="#construction">Building graphs that need more colors</a><a href="#generalized">Generalized Mycielskians</a><a href="#bound">How the bound works</a><a href="#try">Try it</a><a href="#insertions">The Insertions</a><a href="#results">Results</a><a href="#proofs">Proofs</a></nav>
 </section>
 
 <section class="wrap msec" id="why"><div class="prose">
-  <p class="eyebrow">01 / Why a new bound</p>
+  <p class="eyebrow">01 / Why clique bounds can be weak</p>
   <h2>Small chromatic numbers, weak bounds.</h2>
+  <p>A clique of size three proves that a graph needs at least three colors. But what if the graph contains no triangles at all? Can we still prove that it needs four, five, or even seven colors? Our approach looks for more general structures whose chromatic number is known. Each time we extend one of these structures, we can certify that one additional color is necessary.</p>
   <p>BPCOL+ proves that a coloring is optimal with a lower bound on the chromatic number χ. Before the search, the version of BPCOL+ described on arXiv has two of them: the size of a largest clique, and the Mycielski bound of Hebrard and Katsirelos (2020). During the search, it has the linear relaxation of the set-covering formulation, whose value is the fractional chromatic number χ<sub>f</sub>.</p>
   <p>On some families of the DIMACS benchmark all of these bounds are weak. The Insertions graphs have no triangles, so the clique bound is 2, while χ is between 4 and 7. The fractional chromatic number is also far from χ on graphs of this kind: on the Grötzsch graph, the smallest triangle-free graph with χ = 4, χ<sub>f</sub> = 29/10, so the relaxation proves only χ ≥ 3. The search tree must then prove by enumeration that no coloring with fewer colors exists.</p>
-  <p>The new bound recognizes a structure that these graphs share: they contain the image of a <em>generalized Mycielskian</em> of a clique, a graph whose chromatic number is known. It is one of two new bounds of the preprocessing; the other, the <a href="parity.html">parity clique bound</a>, helps when the best bound is the size of a clique.</p>
+  <p>The new bound is one of two new bounds of the preprocessing; the other, the <a href="parity.html">parity clique bound</a>, helps when the best bound is the size of a clique.</p>
 </div></section>
 
 <section class="alt">
 <div class="wrap msec" id="construction">
   <div class="prose">
-    <p class="eyebrow">02 / Generalized Mycielskians</p>
-    <h2>Copies of a graph, joined level by level.</h2>
-    <p>Let T be a graph and r ≥ 1 an integer. The <em>generalized Mycielskian</em> M<sub>r</sub>(T) has r copies of the vertices of T, called levels 0, 1, …, r − 1, and one more vertex w, the apex. The vertex (x, i) is the copy of x at level i. The edges are:</p>
-    <ul>
-      <li>(x, 0)(y, 0) for every edge xy of T: level 0 is a copy of T;</li>
-      <li>(x, i)(y, i + 1) and (y, i)(x, i + 1) for every edge xy of T and every i &lt; r − 1: each level repeats the neighborhoods of T towards the previous one;</li>
-      <li>w(x, r − 1) for every vertex x of T: the apex sees the whole last level.</li>
-    </ul>
-    <p>For r = 1 this adds to T a vertex adjacent to all the others; for r = 2 it is the classical Mycielskian, which Mycielski (1955) introduced to build triangle-free graphs with large chromatic number. Coloring every copy (x, i) like x and the apex with a new color shows that</p>
-    <p class="formula-line">χ(M<sub>r</sub>(T)) ≤ χ(T) + 1.</p>
-    <p>For r = 1 and r = 2 equality always holds. For r ≥ 3 it does not: as Müller and Stehlík (2019) observe, the complement of C<sub>7</sub> and its M<sub>3</sub> both have chromatic number 4 (in the figure, choose the complement of C<sub>7</sub> and r = 3). Equality does hold if T is built from a clique.</p>
-    <p class="gm-thm"><b>Theorem.</b> If T is obtained from the complete graph K<sub>k</sub>, k ≥ 2, by t generalized Mycielskians, each with any r ≥ 1, then χ(T) = k + t.</p>
-    <p>For k = 2 this is a theorem of Stiebitz (1985), stated as Theorem 1 by Müller and Stehlík (2019): every graph obtained from K<sub>2</sub> by s generalized Mycielskians, with any r ≥ 1 at each step, needs at least s + 2 colors. Its proofs use the Borsuk–Ulam theorem. The case k ≥ 3 follows directly, because M<sub>1</sub>(K<sub>j</sub>) = K<sub>j+1</sub>: K<sub>k</sub> is itself obtained from K<sub>2</sub> by k − 2 steps with r = 1, so T is obtained from K<sub>2</sub> by k − 2 + t steps and needs at least k + t colors. The theorem is not ours: the new bound uses it.</p>
+    <p class="eyebrow">02 / How to build graphs that require more colors</p>
+    <h2>One more color, and still no triangle.</h2>
+    <p>Mycielski (1955) showed how to add one color without creating a triangle. Take a graph T. For each vertex x of T, add a new vertex x′ adjacent to the neighbors of x in T; then add one more vertex, the apex, adjacent to all the new vertices x′. The result, the <em>Mycielskian</em> of T, needs one color more than T, and it has no triangle if T has none. Starting from a single edge K<sub>2</sub> and repeating the construction gives:</p>
+  </div>
+  <div class="pending gm-table gm-small">
+    <div class="snap-scroll"><table class="snap-t">
+      <thead><tr><th>Graph</th><th class="num">Vertices</th><th class="num">Largest clique</th><th class="num"><span class="nt">χ</span></th></tr></thead>
+      <tbody>
+<tr><td data-l="Graph">K<sub>2</sub></td><td class="num" data-l="Vertices">2</td><td class="num" data-l="Largest clique">2</td><td class="num" data-l="χ">2</td></tr>
+<tr><td data-l="Graph">C<sub>5</sub> = M<sub>2</sub>(K<sub>2</sub>)</td><td class="num" data-l="Vertices">5</td><td class="num" data-l="Largest clique">2</td><td class="num" data-l="χ">3</td></tr>
+<tr><td data-l="Graph">Grötzsch graph = M<sub>2</sub>(C<sub>5</sub>)</td><td class="num" data-l="Vertices">11</td><td class="num" data-l="Largest clique">2</td><td class="num" data-l="χ">4</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">M<sub>2</sub>(T) denotes the Mycielskian of T; the index 2 is explained in the next section. Each step adds one color, while the largest clique stays an edge.</p>
+  </div>
+  <div class="prose">
+    <p>The figure builds the construction. The vertices of T form level 0, the new vertices x′ form level 1, and the apex is on the right. With T = K<sub>2</sub> and r = 2 it gives the cycle C<sub>5</sub>; with T = C<sub>5</sub>, the Grötzsch graph. The other values of r are the subject of the next section.</p>
   </div>
   <figure class="zfig gm-fig" id="gmBuild">
     <div class="z-ctl">
@@ -74,17 +79,55 @@
 </div>
 </section>
 
-<section class="wrap msec" id="bound">
+<section class="wrap msec" id="generalized"><div class="prose">
+  <p class="eyebrow">03 / From Mycielski to generalized Mycielskians</p>
+  <h2>Copies of a graph, joined level by level.</h2>
+  <p>The construction can use more than one level of new vertices. Let T be a graph and r ≥ 1 an integer. The <em>generalized Mycielskian</em> M<sub>r</sub>(T) has r copies of the vertices of T, called levels 0, 1, …, r − 1, and one more vertex w, the apex. The vertex (x, i) is the copy of x at level i. The edges are:</p>
+  <ul>
+    <li>(x, 0)(y, 0) for every edge xy of T: level 0 is a copy of T;</li>
+    <li>(x, i)(y, i + 1) and (y, i)(x, i + 1) for every edge xy of T and every i &lt; r − 1: each level repeats the neighborhoods of T towards the previous one;</li>
+    <li>w(x, r − 1) for every vertex x of T: the apex sees the whole last level.</li>
+  </ul>
+  <p>For r = 2 this is the Mycielskian of the previous section; for r = 1 it adds to T a vertex adjacent to all the others. Coloring every copy (x, i) like x and the apex with a new color shows that χ(M<sub>r</sub>(T)) ≤ χ(T) + 1. For r = 1 and r = 2 equality always holds. For r ≥ 3 it does not: as Müller and Stehlík (2019) observe, the complement of C<sub>7</sub> and its M<sub>3</sub> both have chromatic number 4 (in the figure, choose the complement of C<sub>7</sub> and r = 3). Equality does hold if T is built from a clique.</p>
+  <p class="gm-thm"><b>Theorem.</b> If T is obtained from the complete graph K<sub>k</sub>, k ≥ 2, by t generalized Mycielskians, each with any r ≥ 1, then χ(T) = k + t.</p>
+  <p>The theorem is not ours: it is due to Stiebitz (1985), and Section 08 gives the details. For example, M<sub>3</sub>(K<sub>2</sub>) is the cycle C<sub>7</sub>, which needs three colors, and M<sub>3</sub>(C<sub>7</sub>) needs four.</p>
+</div></section>
+
+<section class="alt">
+<div class="wrap msec" id="bound">
   <div class="prose">
-    <p class="eyebrow">03 / The bound, step by step</p>
+    <p class="eyebrow">04 / How the new bound works</p>
     <h2>Find the image of such a graph in G.</h2>
-    <p>A homomorphism from a graph T to a graph G maps the vertices of T to vertices of G so that every edge goes to an edge. Composing it with a coloring of G gives a coloring of T, so χ(G) ≥ χ(T). The map need not be injective: several vertices of T can go to the same vertex of G.</p>
+    <p>The bound does not need to find a copy of one of these graphs in G: an image under a homomorphism is enough. A <em>homomorphism</em> f from a graph T to a graph G maps each vertex of T to a vertex of G so that every edge of T goes to an edge of G. The map need not be injective: two vertices of T that are not adjacent may go to the same vertex of G, so T can have more vertices than its image.</p>
+  </div>
+  <figure class="zfig gm-fig">
+    <svg class="gm-hom" viewBox="-12 0 584 252" role="img" aria-label="A homomorphism from the cycle with five vertices to a triangle, and the coloring it induces">
+      <g class="gm-e"><line x1="110" y1="42" x2="184.2" y2="95.9"/><line x1="184.2" y1="95.9" x2="155.8" y2="183.1"/><line x1="155.8" y1="183.1" x2="64.2" y2="183.1"/><line x1="64.2" y1="183.1" x2="35.8" y2="95.9"/><line x1="35.8" y1="95.9" x2="110" y2="42"/>
+        <line x1="450" y1="46" x2="514.1" y2="157"/><line x1="514.1" y1="157" x2="385.9" y2="157"/><line x1="385.9" y1="157" x2="450" y2="46"/></g>
+      <g class="gm-v"><circle cx="110" cy="42" r="14" fill="#992d43"/><text x="110" y="46.5">1</text><circle cx="184.2" cy="95.9" r="14" fill="#416b91"/><text x="184.2" y="100.4">2</text><circle cx="155.8" cy="183.1" r="14" fill="#992d43"/><text x="155.8" y="187.6">3</text><circle cx="64.2" cy="183.1" r="14" fill="#416b91"/><text x="64.2" y="187.6">4</text><circle cx="35.8" cy="95.9" r="14" fill="#3a6651"/><text x="35.8" y="100.4">5</text>
+        <circle cx="450" cy="46" r="14" fill="#992d43"/><text x="450" y="50.5">a</text><circle cx="514.1" cy="157" r="14" fill="#416b91"/><text x="514.1" y="161.5">b</text><circle cx="385.9" cy="157" r="14" fill="#3a6651"/><text x="385.9" y="161.5">c</text></g>
+      <g class="gm-hom-l"><text x="110" y="16">↦ a</text><text x="214" y="86">↦ b</text><text x="176" y="214">↦ a</text><text x="44" y="214">↦ b</text><text x="6" y="86">↦ c</text></g>
+      <g class="gm-hom-f"><line x1="250" y1="118" x2="334" y2="118"/><path d="M334,112 L346,118 L334,124 Z"/><text x="296" y="104">f</text></g>
+      <text class="gm-colh" x="110" y="244">T: the cycle C₅, 5 vertices</text><text class="gm-colh" x="450" y="244">G: a triangle, 3 vertices</text>
+    </svg>
+    <figcaption><span class="fig-no">FIG. 02</span><span>The map f sends the five vertices of T to the three vertices of G; vertices 1 and 3, which are not adjacent, both go to a, and vertices 2 and 4 both go to b. Every edge of T goes to an edge of G. Coloring G with red, blue and green and giving each vertex of T the color of its image colors T: the endpoints of each edge of T go to two adjacent vertices of G, which have different colors.</span></figcaption>
+  </figure>
+  <div class="prose">
+    <p>The figure shows why homomorphisms help. Composing f with a coloring of G gives a coloring of T with the same colors, so χ(G) ≥ χ(T): if T needs k colors, so does every graph that contains an image of T.</p>
     <p>The bound keeps a subgraph H of G that is the image of a graph T of the theorem. It starts from a clique K of G, with H = K and T = K<sub>|K|</sub>. An <em>extension step</em> looks for an integer r, for maps f<sub>1</sub>, …, f<sub>r−1</sub> from the vertices of H to the vertices of G, with f<sub>0</sub> the identity, and for a vertex w of G such that</p>
     <p class="formula-line">(i) f<sub>i−1</sub>(u) f<sub>i</sub>(v) and f<sub>i−1</sub>(v) f<sub>i</sub>(u) are edges of G for every edge uv of H and every i = 1, …, r − 1;<br>(ii) w f<sub>r−1</sub>(u) is an edge of G for every vertex u of H.</p>
     <p>Then the map that sends (x, i) to f<sub>i</sub> applied to the image of x, and the apex to w, is a homomorphism from M<sub>r</sub>(T) to G. By the theorem, χ(G) ≥ χ(T) + 1. The step replaces H by its union with the new edges and T by M<sub>r</sub>(T), and the bound grows by one. After t steps,</p>
     <p class="formula-line">χ(G) ≥ |K| + t.</p>
     <p>With r = 2 the step is the extension of the Mycielski bound already used by BPCOL+. Longer paths, r ≥ 3, satisfy (i) and (ii) when no single level suffices. In BPCOL+, r goes from 1 to 6; the maps are found by filtering the candidate images level by level and by a short backtracking search, and the procedure is repeated from several cliques. It stops after a fixed number of operations, not after a time limit, so its result is the same on every machine.</p>
-    <p>The figure runs the bound in the page on five graphs. On C<sub>7</sub>, M<sub>3</sub>(C<sub>7</sub>) and 2-Insertions_3, steps with r ≤ 2 find nothing and the bound stays at 2; with longer paths it reaches χ.</p>
+  </div>
+</div>
+</section>
+
+<section class="wrap msec" id="try">
+  <div class="prose">
+    <p class="eyebrow">05 / Try the bound yourself</p>
+    <h2>One step, one more color.</h2>
+    <p>The figure runs the bound in the page on five graphs, one extension step at a time. It starts from C<sub>7</sub>: with steps of r ≤ 2 nothing is found and the bound stays at 2; allowing longer paths, one step with r = 3 proves χ&nbsp;≥&nbsp;3.</p>
   </div>
   <figure class="zfig gm-fig" id="gmRun">
     <div class="z-ctl">
@@ -100,27 +143,60 @@
         <div id="gmPanel" class="gm-panel"></div>
       </div>
     </div>
-    <figcaption><span class="fig-no">FIG. 02</span><span id="gmRunCap"></span></figcaption>
+    <figcaption><span class="fig-no">FIG. 03</span><span id="gmRunCap"></span></figcaption>
   </figure>
+  <div class="pending gm-table gm-small">
+    <div class="snap-scroll"><table class="snap-t">
+      <thead><tr><th>Example</th><th class="num">Bound, steps with <span class="nt">r ≤ 2</span></th><th class="num">Bound, steps with <span class="nt">r ≤ 6</span></th><th class="num"><span class="nt">χ</span></th></tr></thead>
+      <tbody>
+<tr><td data-l="Example">C<sub>5</sub></td><td class="num" data-l="r ≤ 2">3</td><td class="num" data-l="r ≤ 6">3</td><td class="num" data-l="χ">3</td></tr>
+<tr><td data-l="Example">C<sub>7</sub></td><td class="num" data-l="r ≤ 2">2</td><td class="num" data-l="r ≤ 6">3</td><td class="num" data-l="χ">3</td></tr>
+<tr><td data-l="Example">Grötzsch graph</td><td class="num" data-l="r ≤ 2">4</td><td class="num" data-l="r ≤ 6">4</td><td class="num" data-l="χ">4</td></tr>
+<tr><td data-l="Example">M<sub>3</sub>(C<sub>7</sub>)</td><td class="num" data-l="r ≤ 2">2</td><td class="num" data-l="r ≤ 6">4</td><td class="num" data-l="χ">4</td></tr>
+<tr><td data-l="Example">2-Insertions_3</td><td class="num" data-l="r ≤ 2">2</td><td class="num" data-l="r ≤ 6">4</td><td class="num" data-l="χ">4</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">The bound computed in the page from a largest clique, with steps of r ≤ 2, as in the Mycielski bound, and of r ≤ 6. On the graphs built with r = 2, the two agree; on those built with r = 3 or r = 4, only the longer steps reach χ.</p>
+  </div>
 </section>
 
 <section class="alt">
-<div class="wrap msec" id="insertions"><div class="prose">
-  <p class="eyebrow">04 / Why the Insertions</p>
-  <h2>The benchmark is built this way.</h2>
-  <p>The graph k-Insertions_n of DIMACS has the structure of the graph obtained from K<sub>2</sub> by n − 1 generalized Mycielskians with r = k + 2. We checked by computer that each of the eleven graphs is isomorphic to it; in fact, with the numbering of the vertices given by the construction (vertex (u, i) of the m-vertex graph numbered i·m + u, the apex r·m + 1, starting from vertices 1 and 2 of K<sub>2</sub>), the identity map is an isomorphism, so that the DIMACS file and the construction have exactly the same edges: for example, 1-Insertions_4 is isomorphic to M<sub>3</sub>(M<sub>3</sub>(M<sub>3</sub>(K<sub>2</sub>))) and 2-Insertions_3 to M<sub>4</sub>(M<sub>4</sub>(K<sub>2</sub>)). Each isomorphism is an explicit renumbering of the vertices, found by color refinement and checked edge by edge by a second, independent program; both programs and the renumberings are in the code repository. For these graphs the theorem gives χ = n + 1. We are not aware of a published description of the generator, so this is a statement on the eleven benchmark graphs, not on the family in general. On all eleven graphs of the family, the new bound finds a certificate of the value n + 1, and BPCOL+ finds a coloring with n + 1 colors. Steps with r = 2 find nothing on them, and the Mycielski bound stays at 2.</p>
-  <p>On the FullIns graphs the bound also reaches χ, with steps of r = 2, 3 and 5. The bound helps on three other instances: it proves χ for ash331GPIA (4) and will199GPIA (7), and raises the bound of DSJC250.1 from 4 to 5.</p>
-</div></div>
+<div class="wrap msec" id="insertions">
+  <div class="prose">
+    <p class="eyebrow">06 / Why it solves the Insertions instances</p>
+    <h2>The benchmark is built this way.</h2>
+    <p>Start from K<sub>2</sub> and apply the generalized Mycielskian with r = 3 five times. Each step makes three copies of the vertices and adds the apex, and by the theorem it adds one color:</p>
+  </div>
+  <div class="pending gm-table gm-small">
+    <div class="snap-scroll"><table class="snap-t">
+      <thead><tr><th>Step</th><th class="num">Vertices</th><th class="num">Colors needed</th></tr></thead>
+      <tbody>
+<tr><td data-l="Step">K<sub>2</sub></td><td class="num" data-l="Vertices">2</td><td class="num" data-l="Colors needed">2</td></tr>
+<tr><td data-l="Step">First M<sub>3</sub>: the cycle C<sub>7</sub></td><td class="num" data-l="Vertices">7</td><td class="num" data-l="Colors needed">3</td></tr>
+<tr><td data-l="Step">Second M<sub>3</sub></td><td class="num" data-l="Vertices">22</td><td class="num" data-l="Colors needed">4</td></tr>
+<tr><td data-l="Step">Third M<sub>3</sub>: 1-Insertions_4</td><td class="num" data-l="Vertices">67</td><td class="num" data-l="Colors needed">5</td></tr>
+<tr><td data-l="Step">Fourth M<sub>3</sub>: 1-Insertions_5</td><td class="num" data-l="Vertices">202</td><td class="num" data-l="Colors needed">6</td></tr>
+<tr class="hl"><td data-l="Step">Fifth M<sub>3</sub>: 1-Insertions_6</td><td class="num" data-l="Vertices">607</td><td class="num" data-l="Colors needed">7</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="prose">
+    <p>The resulting graph is exactly the DIMACS instance 1-Insertions_6. Its chromatic number follows directly from the construction.</p>
+    <p>In general, the graph k-Insertions_n of DIMACS has the structure of the graph obtained from K<sub>2</sub> by n − 1 generalized Mycielskians with r = k + 2. We checked by computer that each of the eleven graphs is isomorphic to it; in fact, with the numbering of the vertices given by the construction (vertex (u, i) of the m-vertex graph numbered i·m + u, the apex r·m + 1, starting from vertices 1 and 2 of K<sub>2</sub>), the identity map is an isomorphism, so that the DIMACS file and the construction have exactly the same edges: for example, 1-Insertions_4 is isomorphic to M<sub>3</sub>(M<sub>3</sub>(M<sub>3</sub>(K<sub>2</sub>))) and 2-Insertions_3 to M<sub>4</sub>(M<sub>4</sub>(K<sub>2</sub>)). Each isomorphism is an explicit renumbering of the vertices, found by color refinement and checked edge by edge by a second, independent program; both programs and the renumberings are in the code repository. For these graphs the theorem gives χ = n + 1. We are not aware of a published description of the generator, so this is a statement on the eleven benchmark graphs, not on the family in general.</p>
+    <p>On all eleven graphs, the new bound finds a certificate of the value n + 1, and BPCOL+ finds a coloring with n + 1 colors. Steps with r = 2 find nothing on them, and the Mycielski bound stays at 2. On the FullIns graphs the bound also reaches χ, with steps of r = 2, 3 and 5. The bound helps on three other instances: it proves χ for ash331GPIA (4) and will199GPIA (7), and raises the bound of DSJC250.1 from 4 to 5.</p>
+  </div>
+</div>
 </section>
 
 <section class="wrap msec" id="results">
   <div class="prose">
-    <p class="eyebrow">05 / Results on DIMACS</p>
+    <p class="eyebrow">07 / Computational results</p>
     <h2>All Insertions and FullIns instances solved, two open ones closed.</h2>
-    <p>With the new bound, BPCOL+ solves all the Insertions and FullIns instances of DIMACS before the column generation starts, in less than one second each. This has been confirmed by an independent run of the new version of the code on a different machine. The table lists the DIMACS instances on which the new bound is larger than the maximum of the clique bound and of the Mycielski bound.</p>
-    <p>Two of them, introduced in 2002, had remained open for over two decades. The new bound matches the best known upper bounds of 7 and 6 for 1-Insertions_6 and 3-Insertions_5, thereby establishing their chromatic numbers for the first time, to the best of our knowledge; BPCOL+ finds colorings with 7 and 6 colors, checked on every edge.</p>
+    <p>With the new bound, BPCOL+ solves all the 25 Insertions and FullIns instances of DIMACS, 11 Insertions and 14 FullIns, before the column generation starts, in less than one second each. This has been confirmed by an independent run of the new version of the code on a different machine.</p>
+    <p>The table lists only the instances on which the new bound is larger than the maximum of the clique bound and of the Mycielski bound: 22 of the 25 Insertions and FullIns instances, and three instances of other families. On 1-FullIns_3, 1-FullIns_4 and 1-FullIns_5 the new bound does not exceed the previous bounds, so they are not listed.</p>
+    <p>Two of the listed instances, introduced in 2002, had remained open for over two decades. The new bound matches the best known upper bounds of 7 and 6 for 1-Insertions_6 and 3-Insertions_5, thereby establishing their chromatic numbers for the first time, to the best of our knowledge; BPCOL+ finds colorings with 7 and 6 colors, checked on every edge.</p>
   </div>
-  <div class="pending gm-table">
+  <div class="pending gm-table gm-small">
     <div class="snap-scroll"><table class="snap-t">
       <thead><tr><th>Instance</th><th class="num">|V|</th><th class="num">|E|</th><th class="num">Before</th><th class="num">New bound</th><th>Steps r</th></tr></thead>
       <tbody>
@@ -157,8 +233,9 @@
 
 <section class="alt">
 <div class="wrap msec" id="proofs"><div class="prose">
-  <p class="eyebrow">06 / Proofs</p>
+  <p class="eyebrow">08 / Mathematical details and proofs</p>
   <h2>What is proved, and what is assumed.</h2>
+  <p>For k = 2 the theorem of Section 03 is a theorem of Stiebitz (1985), stated as Theorem 1 by Müller and Stehlík (2019): every graph obtained from K<sub>2</sub> by s generalized Mycielskians, with any r ≥ 1 at each step, needs at least s + 2 colors. Its proofs use the Borsuk–Ulam theorem. The case k ≥ 3 follows directly, because M<sub>1</sub>(K<sub>j</sub>) = K<sub>j+1</sub>: K<sub>k</sub> is itself obtained from K<sub>2</sub> by k − 2 steps with r = 1, so T is obtained from K<sub>2</sub> by k − 2 + t steps and needs at least k + t colors; the upper bound k + t follows from χ(M<sub>r</sub>(T)) ≤ χ(T) + 1.</p>
   <p>The extension step and the bound are proved in Lean 4 with the mathlib library, as the other results of the paper: a clique and a sequence of extension steps that satisfy (i) and (ii) prove χ(G) ≥ |K| + t. When every step has r = 1 or r = 2 the proof is complete, and it includes the theorem of Mycielski. For steps with r ≥ 3, the only hypothesis is the theorem of Stiebitz for K<sub>2</sub>: its proof is topological, and the tools it needs are not yet in mathlib. The passage from K<sub>2</sub> to K<sub>k</sub> through M<sub>1</sub> is proved. The formalization will be public together with the code.</p>
   <p>The implementation was also tested on random generalized Mycielskians of cliques, where the bound reaches χ, and on thousands of other small graphs, where it never exceeds the chromatic number computed by an exact search. A second implementation, written independently for this page, finds the same bounds on the examples above.</p>
   <p class="method-more"><a href="parity.html">The parity clique bound →</a> &nbsp; <a href="method.html">The rest of the method →</a></p>
@@ -173,6 +250,6 @@
 </footer>
 <script src="assets/site.js"></script>
 <script src="assets/gmcore.js"></script>
-<script src="assets/gm.js"></script>
+<script src="assets/gm.js?v=202612142100"></script>
 </body>
 </html>

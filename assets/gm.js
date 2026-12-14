@@ -30,7 +30,7 @@
       {label: 'K' + '<sub>3</sub>', name: 'K<sub>3</sub>', T: K(3), clique: true},
       {label: 'C<sub>5</sub>', name: 'C<sub>5</sub>', T: cyc(5), clique: false, note: 'C<sub>5</sub> = M<sub>2</sub>(K<sub>2</sub>) is itself obtained from a clique'},
       {label: 'Complement of C<sub>7</sub>', name: 'the complement of C<sub>7</sub>', T: coC7, clique: false, note: 'not obtained from a clique'}];
-    const st = {b: 0, r: 3, view: 'col'};
+    const st = {b: 0, r: 2, view: 'col'};
     const svg = $('gmBuildSvg');
     segButtons($('gmBase'), BASES, st.b, i => { st.b = i; draw(); });
     segButtons($('gmR'), [1, 2, 3, 4].map(r => ({label: 'r = ' + r})), st.r - 1, i => { st.r = i + 1; draw(); });
@@ -88,7 +88,7 @@
       {label: 'M<sub>3</sub>(C<sub>7</sub>)', G: {n: M3C7.n, E: M3C7.E, P: pM3}, chi: 4, about: 'M<sub>3</sub>(M<sub>3</sub>(K<sub>2</sub>)), drawn by levels: level 0 is the outer 7-cycle, the apex is at the center'},
       {label: '2-Insertions_3', G: fromFile(DATA.ins23), chi: 4, about: 'the DIMACS instance 2-Insertions_3, drawn by levels: it is isomorphic to M<sub>4</sub>(M<sub>4</sub>(K<sub>2</sub>)) (checked by computer); level 0 is the outer 9-cycle, the apex is at the center'}];
     const q = new URLSearchParams(location.search);
-    const st = {ex: Math.min(4, Math.max(0, +(q.get('ex') ?? 4) || 0)), R: q.get('r') === '2' ? 2 : 6, step: 0, run: null};
+    const st = {ex: Math.min(4, Math.max(0, +(q.get('ex') ?? 1) || 0)), R: q.get('r') === '2' ? 2 : 6, step: 0, run: null};
     const step0 = Math.max(0, +(q.get('step') || 0) || 0);
     const svg = $('gmRunSvg');
     segButtons($('gmEx'), EXS, st.ex, i => { st.ex = i; st.step = 0; compute(); });
@@ -159,14 +159,14 @@
       let html = '';
       if (s === 0) {
         html += `<p>Start from the clique {${run.clique.map(vn).join(', ')}}: H is this clique, T = K<sub>${run.clique.length}</sub>, and χ ≥ ${run.clique.length}.</p>`;
-        if (!run.rounds.length) html += `<p class="gm-warn">No extension step with r ≤ ${st.R} exists: the bound stays at ${bound}.` + (st.R === 2 ? ' Allow longer paths (r ≤ 6) to continue.' : '') + '</p>';
+        if (!run.rounds.length) html += `<p class="gm-warn">No extension step with r ≤ ${st.R} was found: the bound stays at ${bound}.` + (st.R === 2 ? ' Allow longer paths (r ≤ 6) to continue.' : '') + '</p>';
         else html += `<p>Press <b>Next</b> to apply the first extension step.</p>`;
       } else {
         html += `<p>Extension step with <b>r = ${rd.r}</b> and apex <b>${vn(rd.w)}</b>. Each row is a vertex u of H and its images f<sub>1</sub>(u), …, f<sub>${rd.r - 1}</sub>(u); every edge uv of H gives the edges f<sub>i−1</sub>(u) f<sub>i</sub>(v), and the apex is adjacent to every f<sub>${rd.r - 1}</sub>(u).</p>`;
         html += '<div class="gm-tw"><table class="gm-t"><thead><tr><th>u</th>' + Array.from({length: rd.r - 1}, (_, i) => `<th><span class="gm-dot" style="background:${LVL[i + 1]}"></span>f<sub>${i + 1}</sub>(u)</th>`).join('') + '</tr></thead><tbody>';
         rd.S.forEach((u, j) => { html += `<tr data-j="${j}"><td>${vn(u)}</td>` + Array.from({length: rd.r - 1}, (_, i) => `<td>${vn(rd.f[i + 1][j])}</td>`).join('') + '</tr>'; });
         html += '</tbody></table></div>';
-        html += `<p>The image of M<sub>${rd.r}</sub>(T) is in G, so χ(G) ≥ χ(T) + 1 = ${bound}.` + (s === run.rounds.length ? ` No further step with r ≤ ${st.R} exists.` : '') + '</p>';
+        html += `<p>The image of M<sub>${rd.r}</sub>(T) is in G, so χ(G) ≥ χ(T) + 1 = ${bound}.` + (s === run.rounds.length ? ` No further step with r ≤ ${st.R} was found.` : '') + '</p>';
       }
       if (s === run.rounds.length && run.rounds.length) html += `<p class="gm-ok">Bound ${bound}` + (bound === ex.chi ? ` = χ(G): the bound is tight.` : `; χ(G) = ${ex.chi}.`) + '</p>';
       $('gmPanel').innerHTML = html;
