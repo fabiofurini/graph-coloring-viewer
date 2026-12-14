@@ -54,9 +54,7 @@
 
 <div class="strip">
   <div class="wrap strip-inner">
-    <span class="strip-intro">In the paper</span>
-    <div><strong>96 / 137</strong><span>DIMACS instances solved to optimality within one hour</span></div>
-    <div><strong>4,641</strong><span>of 5,000 Erdős–Rényi graphs proved optimal</span></div>
+    <span class="strip-intro">On this site</span>
     <div><strong>81</strong><span>optimal colorings on this site, each checkable in the browser</span></div>
     <a href="gallery.html">See the gallery →</a>
   </div>
@@ -76,24 +74,8 @@
     <div><span class="step-no">STEP 05</span><h3>Branch-and-price</h3><p>The tree branches on the most fractional stable set and prices on the reduced ZDD. A node is closed only when its safe lower bound reaches the number of colors of the best coloring known.</p></div>
   </div>
   <div class="snap">
-    <p class="snap-h">Results in the paper: all algorithms run on our machine</p>
-    <p class="snap-lead">On the 137 DIMACS instances and on the 5,000 Erdős–Rényi instances, BPCOL+ solves more instances to proven optimality than the seven exact algorithms with public source code.</p>
-    <div class="snap-scroll"><table class="snap-t">
-      <thead><tr><th>Algorithm</th><th>DIMACS · 137 instances</th><th>Erdős–Rényi · 5,000 instances</th></tr></thead>
-      <tbody>
-        <tr><td data-l="Algorithm"><a class="inline" href="https://github.com/heldstephan/exactcolors" title="Source code of exactcolors">exactcolors</a></td><td data-l="DIMACS"><b>65</b> solved</td><td data-l="Erdős–Rényi"><b>4,082</b> solved</td></tr>
-        <tr><td data-l="Algorithm"><a class="inline" href="https://bitbucket.org/gkatsi/gc-cdcl/src/master/sota/Segundo/DSATUR/" title="Source code of DSATUR">DSATUR</a></td><td data-l="DIMACS"><b>71</b> solved</td><td data-l="Erdős–Rényi"><b>3,943</b> solved</td></tr>
-        <tr><td data-l="Algorithm"><a class="inline" href="https://bitbucket.org/gkatsi/gc-cdcl/src/master/" title="Source code of gc-cdcl">gc-cdcl</a></td><td data-l="DIMACS"><b>83</b> solved</td><td data-l="Erdős–Rényi"><b>2,466</b> solved</td></tr>
-        <tr><td data-l="Algorithm"><a class="inline" href="https://github.com/marijnheule/clicolcom" title="Source code of CliColCom">CliColCom</a></td><td data-l="DIMACS"><b>91</b> solved</td><td data-l="Erdős–Rényi"><b>3,163</b> solved</td></tr>
-        <tr><td data-l="Algorithm"><a class="inline" href="https://github.com/s6dafabe/popsatgcpbcp" title="Source code of POP-S">POP-S</a></td><td data-l="DIMACS"><b>90</b> solved<sup>*</sup></td><td data-l="Erdős–Rényi"><b>3,446</b> solved</td></tr>
-        <tr><td data-l="Algorithm"><a class="inline" href="https://zenodo.org/records/17328845" title="Source code of Assignment">Assignment</a></td><td data-l="DIMACS"><b>91</b> solved</td><td data-l="Erdős–Rényi"><b>3,741</b> solved</td></tr>
-        <tr><td data-l="Algorithm"><a class="inline" href="https://zenodo.org/records/17328845" title="Source code of ZykovColor">ZykovColor</a></td><td data-l="DIMACS"><b>94</b> solved</td><td data-l="Erdős–Rényi"><b>3,556</b> solved</td></tr>
-        <tr class="me"><td data-l="Algorithm">BPCOL+</td><td data-l="DIMACS"><b>96</b> solved · <b>109</b> with the new version<sup>†</sup></td><td data-l="Erdős–Rényi"><b>4,641</b> solved</td></tr>
-      </tbody>
-    </table></div>
-    <p class="snap-n">All eight algorithms were run by us, on the same machine, with a time limit of one hour per instance. Each name links to the source code of the algorithm; Assignment and ZykovColor share one archive. Erdős–Rényi results are from the revised version of the paper, which compares the algorithms on all 5,000 instances; the version on <a href="https://arxiv.org/abs/2606.08356">arXiv:2606.08356</a> compares them on a subset of 500, where BPCOL+ solves 461 against 408 for exactcolors.</p>
-    <p class="snap-n snap-fn"><sup>*</sup> In the literature, POP-S is reported to solve 91 DIMACS instances.</p>
-    <p class="snap-n snap-fn"><sup>†</sup> New version of the code: with the <a class="inline" href="bound.html">generalized Mycielski bound</a> in the preprocessing, BPCOL+ also solves 13 DIMACS instances that it did not solve in the paper, for a total of 109. All 13 are closed before the column generation starts, in less than one second each. The <a class="inline" href="parity.html">parity clique bound</a>, not included in this count, also closes ash608GPIA and ash958GPIA in less than one second each. The other numbers will be updated after the final computational campaign.</p>
+    <p class="snap-h">Computational results</p>
+    <p class="snap-lead">The comparison of BPCOL+ with the seven exact algorithms with public source code, on the 137 DIMACS instances and on the 5,000 Erdős–Rényi instances, will be reported here after the final computational campaign of the paper.</p>
   </div>
 </section>
 
