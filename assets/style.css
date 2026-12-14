@@ -394,3 +394,40 @@ textarea{background:var(--paper);border:1px solid #cecec3;border-radius:4px;padd
 @media (max-width:860px){.gm-grid{grid-template-columns:1fr}}
 .gm-news{margin:22px 0 26px}
 .gm-news a{color:var(--red);text-decoration:underline;text-underline-offset:3px}
+/* parity.html: the parity clique bound */
+.pc-e{stroke:#b9b5a6;stroke-width:1.4}
+.pc-uw{stroke:var(--red);stroke-width:3;stroke-dasharray:7 5}
+.pc-v circle{fill:var(--paper);stroke:var(--ink);stroke-width:1.3}
+.pc-v text{font-family:var(--serif);font-size:14px;text-anchor:middle;fill:var(--ink);pointer-events:none}
+.pc-v.odd circle{fill:var(--red);stroke:var(--red)}
+.pc-v.odd text{fill:#fff}
+.pc-d{font-family:var(--sans);font-size:12px;text-anchor:middle;fill:var(--muted)}
+.pc-d.odd{fill:var(--red);font-weight:600}
+.pc-svg{width:100%;max-height:460px}
+.pc-btns{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.pc-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.pc-chip{border:1px solid #cecec3;background:var(--paper);border-radius:4px;padding:5px 9px;font-family:var(--serif);font-size:14px;color:var(--muted);min-height:34px}
+.pc-chip[aria-pressed=true]{background:var(--red-soft);color:var(--ink);border-color:#d9b8bf}
+.pc-h{font-size:13px;color:var(--muted);font-weight:600;margin:0 0 4px}
+.pc-types{margin-top:8px}
+.pc-types td,.pc-types th{white-space:normal}
+.pc-types .snap-t td,.pc-types .snap-t th{text-align:left}
+.pc-pi td,.pc-pi th{text-align:center;padding:4px 6px}
+.pc-pi th:first-child,.pc-pi td:first-child{text-align:left}
+.steps.five{grid-template-columns:repeat(5,minmax(0,1fr));gap:30px}
+.steps.five h3{font-size:22px}
+.steps.five p{font-size:14.5px;line-height:1.75}
+.steps a.inline{color:var(--red);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:1100px){.steps.five{grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 34px}}
+@media(max-width:760px){.steps.five{grid-template-columns:1fr;gap:28px}}
+/* seven links in the header: the menu button is used up to 960px */
+.site-header nav a{white-space:nowrap}
+@media(min-width:761px) and (max-width:960px){
+.menu-toggle{display:flex;gap:10px;align-items:center;border:1px solid var(--line);background:transparent;border-radius:4px;padding:8px 12px;font-size:13px;min-height:40px}
+.site-header nav{display:none;position:absolute;top:86px;left:0;right:0;background:var(--bg);border-bottom:1px solid var(--line);padding:14px 35px;gap:0;flex-direction:column;align-items:stretch}
+.site-header nav.open{display:flex}
+.site-header nav a{padding:11px 0;font-size:15px}
+.site-header nav .nav-box{align-self:flex-start;margin-top:6px}
+}
+@media(max-width:1240px){.brand span{display:none}}
+.scr{font-family:"STIX Two Math","Cambria Math","Latin Modern Math",serif;font-size:1.2em;line-height:1}

@@ -6,7 +6,7 @@
 <title>BPCOL+ — Exact Graph Coloring by Branch-and-Price</title>
 <meta name="description" content="BPCOL+: an exact branch-and-price algorithm for graph coloring that prices on a reduced zero-suppressed decision diagram. The method, the optimal colorings of the DIMACS instances it solves, a viewer that checks every coloring in the browser, and the paper.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=202612132330">
+<link rel="stylesheet" href="assets/style.css?v=202612141800">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -16,7 +16,8 @@
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav id="nav" aria-label="Main">
       <a href="method.html">Method</a>
-      <a href="bound.html">New bound</a>
+      <a href="bound.html">Mycielski bound</a>
+      <a href="parity.html">Parity bound</a>
       <a href="gallery.html">Gallery</a>
       <a href="viewer.html">Viewer</a>
       <a href="https://arxiv.org/abs/2606.08356" rel="noopener">arXiv ↗</a>
@@ -31,9 +32,9 @@
     <h1 class="hero-title">BPCOL+ — <em>Exact</em> Graph Coloring by Branch-and-Price</h1>
     <p class="hero-authors">Mingming Zheng, <a href="https://www.hbku.edu.qa/en/node/24541" rel="noopener">Roberto Baldacci</a>, <a href="https://fabiofurini.github.io/" rel="noopener">Fabio Furini</a>, <a href="https://cm.hust.edu.cn/info/1774/24559.htm" rel="noopener">Qinghua Wu</a></p>
     <p class="hero-sub">BPCOL+ colors a graph with the minimum number of colors, the chromatic number χ, and proves that no coloring with fewer colors exists.</p>
-    <div class="callout gm-news"><p class="label">New · 13 December 2026</p><p><strong>Two instances open since 2002 are solved.</strong> On 13 December 2026, a new lower bound, the generalized Mycielski bound, reached the best known upper bounds of the DIMACS instances 1-Insertions_6 (7 colors) and 3-Insertions_5 (6 colors), open since they were introduced by Caramia and Dell'Olmo in 2002. Together, the two bounds establish their chromatic numbers, χ = 7 and χ = 6. The new bound also lets BPCOL+ solve all the Insertions and FullIns instances in less than one second each. <a class="inline" href="bound.html">How the bound works →</a></p></div>
+    <div class="callout gm-news"><p class="label">New · 13 December 2026</p><p><strong>Two open DIMACS instances are solved.</strong> The instances 1-Insertions_6 and 3-Insertions_5, introduced in 2002, had remained open for over two decades. On 13 December 2026, a new lower bound, the generalized Mycielski bound, reached their known upper bounds, 7 and 6 colors: together with these upper bounds, it establishes their chromatic numbers, χ = 7 and χ = 6. The new bound also lets BPCOL+ solve all the Insertions and FullIns instances in less than one second each. <a class="inline" href="bound.html">How the bound works →</a></p><p><strong>A second new bound.</strong> The parity clique bound counts the cliques of the graph modulo 2 and gives an explicit dual solution of the linear relaxation before the column generation starts. With it, BPCOL+ solves ash608GPIA and ash958GPIA in less than one second. <a class="inline" href="parity.html">How the parity bound works →</a></p></div>
     <ul class="hero-parts">
-      <li><strong>Bounds at the root</strong>: a maximum clique and a Mycielski bound from below, the MMT heuristic from above.</li>
+      <li><strong>Preprocessing</strong>: graph reductions and four lower bounds, two of them new; DSatur and the MMT heuristic give a first coloring.</li>
       <li><strong>Column generation</strong> on a set-covering formulation, whose columns are the stable sets of the graph.</li>
       <li><strong>A reduced ZDD</strong> for the pricing, built directly with only the stable sets that can belong to a better coloring.</li>
       <li><strong>Safe bounds</strong>, computed with integer-scaled dual values, so that a node is closed only when its bound is valid.</li>
@@ -67,10 +68,12 @@
     <h2>Branch-and-price, with a <em>smaller</em> pricing diagram</h2>
     <p>A coloring is a partition of the vertices into stable sets. BPCOL+ chooses these sets by column generation, and finds new ones on a zero-suppressed decision diagram (ZDD) that encodes the maximal stable sets of the graph. With the dual vectors of the root node, the ZDD is built directly without the stable sets that cannot belong to a coloring better than the best one known. <a class="inline" href="method.html">The method, step by step →</a></p>
   </div>
-  <div class="steps">
-    <div><span class="step-no">STEP 01</span><h3>Bounds at the root</h3><p>A maximum clique computed with CliSAT and a Mycielski bound give a lower bound; the MMT heuristic gives a first coloring. Column generation, with a heuristic and an exact pricer, solves the linear relaxation.</p></div>
-    <div><span class="step-no">STEP 02</span><h3>A reduced ZDD</h3><p>A dual formulation produces dual vectors at the root node. With them, the ZDD is built directly with only the stable sets that can belong to a coloring better than the best one known.</p></div>
-    <div><span class="step-no">STEP 03</span><h3>Safe bounds in the tree</h3><p>The branch-and-price prices on the reduced ZDD. Its lower bounds are computed with integer-scaled dual values, so that a node is closed only when the bound is valid despite floating-point errors.</p></div>
+  <div class="steps five">
+    <div><span class="step-no">STEP 01</span><h3>Preprocessing</h3><p>Dominated and low-degree vertices are removed. The lower bound is the largest of a clique bound, the Mycielski bound of Hebrard and Katsirelos, and two new bounds, the <a class="inline" href="bound.html">generalized Mycielski</a> and the <a class="inline" href="parity.html">parity clique</a> bounds; with the first coloring, they can close an instance before the column generation.</p></div>
+    <div><span class="step-no">STEP 02</span><h3>Initial colorings</h3><p>The DSatur heuristic and the first phase of the MMT heuristic, an evolutionary algorithm with tabu search, give the first coloring and the first columns. Their budgets count elementary operations, not seconds.</p></div>
+    <div><span class="step-no">STEP 03</span><h3>Root column generation</h3><p>Column generation solves the linear relaxation, with a heuristic pricer, MN/TS, and an exact one, TSM-MWC. Its lower bounds are computed with integer-scaled dual values, so that they are valid despite floating-point errors.</p></div>
+    <div><span class="step-no">STEP 04</span><h3>A reduced ZDD</h3><p>The dual vectors of the root node, from the column generation and from a dual formulation, are used while the ZDD is built: it contains only the stable sets that can belong to a coloring better than the best one known.</p></div>
+    <div><span class="step-no">STEP 05</span><h3>Branch-and-price</h3><p>The tree branches on the most fractional stable set and prices on the reduced ZDD. A node is closed only when its safe lower bound reaches the number of colors of the best coloring known.</p></div>
   </div>
   <div class="snap">
     <p class="snap-h">Results in the paper: all algorithms run on our machine</p>
@@ -90,7 +93,7 @@
     </table></div>
     <p class="snap-n">All eight algorithms were run by us, on the same machine, with a time limit of one hour per instance. Each name links to the source code of the algorithm; Assignment and ZykovColor share one archive. Erdős–Rényi results are from the revised version of the paper, which compares the algorithms on all 5,000 instances; the version on <a href="https://arxiv.org/abs/2606.08356">arXiv:2606.08356</a> compares them on a subset of 500, where BPCOL+ solves 461 against 408 for exactcolors.</p>
     <p class="snap-n snap-fn"><sup>*</sup> In the literature, POP-S is reported to solve 91 DIMACS instances.</p>
-    <p class="snap-n snap-fn"><sup>†</sup> New version of the code: with the <a class="inline" href="bound.html">generalized Mycielski bound</a> in the preprocessing, BPCOL+ also solves 13 DIMACS instances that it did not solve in the paper, for a total of 109. All 13 are closed in the preprocessing, before the column generation starts, in less than one second each. The other numbers will be updated after the final computational campaign.</p>
+    <p class="snap-n snap-fn"><sup>†</sup> New version of the code: with the <a class="inline" href="bound.html">generalized Mycielski bound</a> in the preprocessing, BPCOL+ also solves 13 DIMACS instances that it did not solve in the paper, for a total of 109. All 13 are closed before the column generation starts, in less than one second each. The <a class="inline" href="parity.html">parity clique bound</a>, not included in this count, also closes ash608GPIA and ash958GPIA in less than one second each. The other numbers will be updated after the final computational campaign.</p>
   </div>
 </section>
 

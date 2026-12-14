@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Method — BPCOL+: Exact Graph Coloring by Branch-and-Price</title>
-<meta name="description" content="How BPCOL+ colors a graph exactly: a set-covering formulation solved by column generation, pricing on a zero-suppressed decision diagram of the maximal stable sets, a reduced diagram built with reduced-cost fixing, safe lower bounds and branching.">
+<meta name="description" content="How BPCOL+ colors a graph exactly: preprocessing with graph reductions and lower bounds, initial colorings, a set-covering formulation solved by column generation, pricing on a zero-suppressed decision diagram of the maximal stable sets, a reduced diagram built with reduced-cost fixing, safe lower bounds and branching.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=202612101600">
+<link rel="stylesheet" href="assets/style.css?v=202612141800">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -16,7 +16,8 @@
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav id="nav" aria-label="Main">
       <a href="method.html" aria-current="page">Method</a>
-      <a href="bound.html">New bound</a>
+      <a href="bound.html">Mycielski bound</a>
+      <a href="parity.html">Parity bound</a>
       <a href="gallery.html">Gallery</a>
       <a href="viewer.html">Viewer</a>
       <a href="https://arxiv.org/abs/2606.08356" rel="noopener">arXiv ↗</a>
@@ -29,8 +30,8 @@
   <a class="back" href="index.html">← Home</a>
   <p class="eyebrow">The method</p>
   <h1>How BPCOL+ colors a graph <em>exactly.</em></h1>
-  <p class="lead">BPCOL+ is a branch-and-price algorithm. It writes a coloring as a choice of stable sets, solves the linear relaxation by column generation, and looks for new stable sets on a decision diagram that it first reduces to the sets that can still improve the best coloring known.</p>
-  <nav class="toc" aria-label="On this page"><a href="#formulation">The formulation</a><a href="#root">Bounds at the root</a><a href="#zdd">The ZDD</a><a href="#reduced">The reduced ZDD</a><a href="#safe">Safe bounds</a><a href="#branching">Branching</a></nav>
+  <p class="lead">BPCOL+ is a branch-and-price algorithm. It writes a coloring as a choice of stable sets, solves the linear relaxation by column generation, and looks for new stable sets on a decision diagram that it first reduces to the sets that can still improve the best coloring known. Before the column generation, a preprocessing reduces the graph and computes lower bounds, and heuristics find a first coloring.</p>
+  <nav class="toc" aria-label="On this page"><a href="#formulation">The formulation</a><a href="#preprocessing">Preprocessing</a><a href="#root">Initial colorings and the root node</a><a href="#zdd">The ZDD</a><a href="#reduced">The reduced ZDD</a><a href="#safe">Safe bounds</a><a href="#branching">Branching</a></nav>
 </section>
 
 <section class="wrap msec" id="formulation"><div class="prose">
@@ -43,16 +44,23 @@
 </div></section>
 
 <section class="alt">
+<div class="wrap msec" id="preprocessing"><div class="prose">
+  <p class="eyebrow">02 / Preprocessing</p>
+  <h2>A smaller graph, a stronger bound.</h2>
+  <p>BPCOL+ first computes a lower bound LB on χ, the largest of four bounds. The first is the clique bound, the size of a clique. The clique is found within a fixed budget of elementary operations, so that the result does not depend on the machine: a short run of the branch-and-bound algorithm of Tomita et al. (2003, 2010), which on most instances proves that the clique is maximum, followed if needed by a tabu search and by a second run of the branch and bound with the remaining budget. The second is the Mycielski bound of Hebrard and Katsirelos (2020), computed with their greedy heuristic. The other two are new: the <a href="bound.html">generalized Mycielski bound</a>, which extends the second one to generalized Mycielskians of cliques, and the <a href="parity.html">parity clique bound</a>, which can increase the clique bound by one. Both are computed within budgets of elementary operations too.</p>
+  <p>With LB, the graph is reduced by two rules of Lucet, Mendes and Moukrim (2004), applied until no vertex can be removed: a vertex u is removed if another vertex is adjacent to all the neighbors of u, and a vertex of degree smaller than LB is removed. The removed vertices can be colored afterwards without new colors. If at most LB vertices remain, the instance is solved. Finally, the remaining vertices are ordered by a decomposition of the graph into paths (Morrison, Sewell and Jacobson 2014); this is the order of the vertices in the ZDD.</p>
+</div></div>
 <div class="wrap msec" id="root"><div class="prose">
-  <p class="eyebrow">02 / Bounds at the root</p>
+  <p class="eyebrow">03 / Initial colorings and the root node</p>
   <h2>Close the gap before branching.</h2>
-  <p>Before the column generation, a maximum clique computed with CliSAT and a Mycielski bound give a lower bound on χ, and the MMT heuristic gives a first coloring, whose number of colors is the upper bound UB. If the two bounds meet, the instance is solved. A third lower bound, the generalized Mycielski bound, is described on its <a href="bound.html">own page</a>. Otherwise, the column generation at the root node uses a heuristic pricer first and an exact one when the heuristic finds no improving set; its optimal value, rounded up, is a lower bound on χ.</p>
+  <p>A first coloring is computed by the DSatur heuristic of Brélaz (1979), and improved by the first phase of the MMT heuristic of Malaguti, Monaci and Toth (2008), an evolutionary algorithm based on tabu search, which looks for colorings with fewer and fewer colors. Its budgets are counts of elementary operations, not times, and its random numbers come from a fixed seed. The best coloring gives the upper bound UB and the first columns; if UB = LB, the instance is solved.</p>
+  <p>Otherwise, the column generation at the root node solves the linear relaxation. At each iteration it calls a heuristic pricer, the multi-neighborhood tabu search MN/TS of Wu, Hao and Glover (2012), and the exact branch-and-bound algorithm TSM-MWC of Jiang, Li, Liu and Manyà (2018) only when the heuristic finds no improving set. Its optimal value, rounded up, is a lower bound on χ.</p>
 </div></div>
 </section>
 
 <section class="wrap msec" id="zdd">
   <div class="prose">
-    <p class="eyebrow">03 / The ZDD</p>
+    <p class="eyebrow">04 / The ZDD</p>
     <h2>All maximal stable sets in one diagram.</h2>
     <p>A zero-suppressed decision diagram (ZDD) encodes a family of sets as paths. The vertices are ordered v<sub>1</sub>, …, v<sub>n</sub>, and each node of the diagram is associated with a vertex. From each node, a solid arc (the high arc) includes its vertex in the set and a dashed arc (the low arc) excludes it; each path from the root to the terminal 1 is one maximal stable set. Nodes associated with the same vertex and with the same two children are merged, so a diagram can be much smaller than the list of the sets it encodes. After branching, BPCOL+ solves the pricing problem on the diagram by dynamic programming, with the dual values as weights.</p>
     <p>The first example below is the one of the paper: a cycle on six vertices with the chord v<sub>1</sub>v<sub>4</sub>, which has four maximal stable sets. Point at a set to see its path; the diagram is computed in the page, so it can also be drawn for the other three graphs.</p>
@@ -83,25 +91,25 @@
 
 <section class="alt">
 <div class="wrap msec" id="reduced"><div class="prose">
-  <p class="eyebrow">04 / The reduced ZDD</p>
+  <p class="eyebrow">05 / The reduced ZDD</p>
   <h2>Keep only the sets that can still help.</h2>
   <p>A coloring better than the best one known uses at most τ = UB − 1 colors. For a dual-feasible vector π, Σ<sub>v</sub> π<sub>v</sub> is a lower bound on the relaxation, and a stable set S whose reduced cost satisfies</p>
   <p class="formula-line">rc(S, π) &gt; τ − Σ<sub>v</sub> π<sub>v</sub></p>
-  <p>cannot belong to any coloring with at most τ colors: its variable can be fixed to zero. This is reduced-cost fixing. BPCOL+ applies it during the construction of the diagram: a dual formulation produces several dual vectors at the root node, and the ZDD is built directly without the sets that one of them fixes to zero, instead of being built in full and reduced afterwards.</p>
+  <p>cannot belong to any coloring with at most τ colors: its variable can be fixed to zero. This is reduced-cost fixing. BPCOL+ applies it during the construction of the diagram. Its dual vectors come from the last iterations of the root column generation and from a dual formulation that produces alternative dual solutions; the ZDD is built directly without the sets that one of them fixes to zero, instead of being built in full and reduced afterwards. The column generation of the root node is then solved again, with the reduced ZDD as pricer.</p>
   <p>In the example, take the target τ = 2, as if the best coloring known used three colors. The vector π = (1, 0, 0, 1, 0, 0) gives Σπ = 2, so the threshold is 2 − 2 = 0. The sets S<sub>3</sub> and S<sub>4</sub> have reduced cost 1 &gt; 0 and are never created: switch the figure to the reduced ZDD to see the diagram that remains.</p>
   <p>The dual values and the target can be changed in the figure. The second graph has eight vertices and chromatic number 3; the vector π shown, with Σπ = 3, is an optimal dual solution. With τ = 3, the threshold is 0: four of its seven maximal stable sets have reduced cost 1 and are removed, and the diagram shrinks from 13 to 8 nodes. On the odd cycle C<sub>5</sub>, the vector with π<sub>v</sub> = ½ for every vertex is dual feasible and gives Σπ = 5/2; with τ = 2, the threshold is −½ and every maximal stable set, of reduced cost 0, is removed: the reduced ZDD is empty, which proves that no coloring with two colors exists. The same happens for the Moser spindle with τ = 3. When π is not dual feasible, the figure applies the rule for a vector that is not necessarily dual feasible, whose threshold τ − Σπ − (τ − 1) rc* also depends on the minimum reduced cost rc* &lt; 0.</p>
 </div></div>
 </section>
 
 <section class="wrap msec" id="safe"><div class="prose">
-  <p class="eyebrow">05 / Safe bounds</p>
+  <p class="eyebrow">06 / Safe bounds</p>
   <h2>Bounds that floating point cannot break.</h2>
-  <p>The linear-programming solver works in floating-point arithmetic, so its dual values can carry small errors, and a bound computed from them could close a node that should stay open. BPCOL+ uses the scaling-and-rounding technique of Held, Cook and Sewell (2012): the dual values are multiplied by an integer factor k and rounded down, π̌<sub>v</sub> = ⌊k π<sub>v</sub>⌋, and the bounds and the reduced costs are computed in integer arithmetic. A node is closed only when the bound obtained in this way proves it.</p>
+  <p>The linear-programming solver works in floating-point arithmetic, so its dual values can carry small errors, and a bound computed from them could close a node that should stay open. BPCOL+ uses the scaling-and-rounding technique of Held, Cook and Sewell (2012): the dual values are multiplied by an integer factor κ and rounded down, π̌<sub>v</sub> = ⌊κ π<sub>v</sub>⌋, and the bounds and the reduced costs are computed in integer arithmetic. A node is closed only when the bound obtained in this way proves it. A second safe bound, due to Farley (1990), is valid before the column generation ends: it lets BPCOL+ stop the column generation early, when this bound already reaches the upper bound or when further iterations cannot improve the rounded bound.</p>
 </div></section>
 
 <section class="alt">
 <div class="wrap msec" id="branching"><div class="prose">
-  <p class="eyebrow">06 / Branching</p>
+  <p class="eyebrow">07 / Branching</p>
   <h2>Fix a stable set in, or out.</h2>
   <p>When the relaxation at a node has a fractional solution, BPCOL+ branches on the most fractional variable ξ<sub>S</sub>: in one child the set S is chosen (ξ<sub>S</sub> = 1), in the other it is forbidden (ξ<sub>S</sub> = 0). Both decisions are enforced in the restricted master problem and in the diagram used for the pricing, and the tree is explored depth first.</p>
   <p class="method-more"><a href="index.html#paper">The paper, with the proofs and the experiments →</a></p>
