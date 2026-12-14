@@ -6,7 +6,7 @@
 <title>The parity clique bound — BPCOL+: Exact Graph Coloring by Branch-and-Price</title>
 <meta name="description" content="The parity clique bound: a lower bound on the chromatic number that counts the cliques of a graph modulo 2. Each certificate gives an explicit dual solution of the linear relaxation, before the column generation starts. With it, BPCOL+ solves ash608GPIA and ash958GPIA in less than one second.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=202612142100">
+<link rel="stylesheet" href="assets/style.css?v=202612142300">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -48,7 +48,7 @@
     <p class="eyebrow">02 / The parity argument</p>
     <h2>Count the occurrences of one color.</h2>
     <p>Suppose that a graph can be colored with three colors. Every triangle must contain exactly one vertex of each color. If we select four triangles and count how many times a red vertex occurs in them, counting repeated occurrences separately, the answer must therefore be four. But what if the structure of the selected triangles forces this number to be odd? This contradiction proves that at least four colors are needed.</p>
-    <p>The figure applies this argument to four small graphs, from the simplest to the most intricate. Each example starts from a family of cliques that gives a contradiction, explained next to the graph with its actual vertices and counts. Click the edges or triangles in the list to change the family, and see when the argument works and when it does not.</p>
+    <p>The figure applies this argument to five small graphs, which together show the four types of certificates described below. Each example starts from a family of cliques that gives a contradiction, explained next to the graph with its actual vertices and counts. Click the cliques in the list to change the family, and see when the argument works and when it does not.</p>
   </div>
   <figure class="zfig gm-fig" id="pcFig">
     <div class="z-ctl">
@@ -70,10 +70,10 @@
     <figcaption><span class="fig-no">FIG. 01</span><span id="pcCap"></span></figcaption>
   </figure>
   <div class="prose">
-    <p><b>The general argument.</b> Call <em>k-cliques</em> the cliques with k vertices, and suppose that the largest cliques of the graph have k vertices. Let <span class="scr">𝒬</span> be a family of m distinct k-cliques, let d<sub>v</sub> be the number of members of <span class="scr">𝒬</span> that contain the vertex v, and let O be the set of the vertices with d<sub>v</sub> odd. In a coloring with k colors, every color class B contains exactly one vertex of each k-clique. Hence</p>
+    <p><b>The general argument.</b> Let k be the size of a clique that has been found, and call <em>k-cliques</em> the cliques with k vertices. The argument uses only the k-cliques, so it does not require a proof that the clique is maximum. Let <span class="scr">𝒬</span> be a family of m distinct k-cliques, let d<sub>v</sub> be the number of members of <span class="scr">𝒬</span> that contain the vertex v, and let O be the set of the vertices with d<sub>v</sub> odd. In a coloring with k colors, every color class B contains exactly one vertex of each k-clique. Hence</p>
     <p class="formula-line">Σ<sub>v ∈ B</sub> d<sub>v</sub> = m,</p>
     <p>and the number of vertices of B with d<sub>v</sub> odd, |B ∩ O|, has the parity of m. The family gives a contradiction, and therefore χ ≥ k + 1, in four ways, which are the four types of certificates of the next section:</p>
-    <p>(a) m is odd and O is empty: no color class can contain an odd number of vertices of O (the cycle C<sub>5</sub>, with its five edges). (b) m is even and O = {u, w} for an edge uw: the color class of u does not contain w, so it contains exactly one vertex of O (the wheel W<sub>5</sub> and the Moser spindle). Such a family is called an <em>edge certificate</em>. (c) m is odd and O = {u}: a color class that does not contain u contains no vertex of O (the complement of C<sub>7</sub>). (d) m is odd, O = {u, w} and k ≥ 3: a color class that contains neither u nor w contains no vertex of O.</p>
+    <p>(a) m is odd and O is empty: no color class can contain an odd number of vertices of O (the cycle C<sub>5</sub>, with its five edges). (b) m is even and O = {u, w} for an edge uw: the color class of u does not contain w, so it contains exactly one vertex of O (the wheel W<sub>5</sub> and the Moser spindle). Such a family is called an <em>edge certificate</em>. (c) m is odd and O = {u}: a color class that does not contain u contains no vertex of O (the complement of C<sub>7</sub>). (d) m is odd, O = {u, w} and k ≥ 3: a color class that contains neither u nor w contains no vertex of O (the join of K<sub>2</sub> and C<sub>5</sub>).</p>
   </div>
 </div>
 </section>
@@ -122,7 +122,7 @@
   <div class="prose">
     <p class="eyebrow">05 / Application to the DIMACS instances</p>
     <h2>Three DIMACS instances closed before the column generation.</h2>
-    <p>On DSJC125.1, ash608GPIA and ash958GPIA, the parity clique bound raises the lower bound of the preprocessing to the chromatic number. BPCOL+ then solves them as soon as the initial heuristic finds an optimal coloring, in less than one second each. These results have been confirmed by an independent run of the new version of the code on a different machine. The complete results, on all the DIMACS and Erdős–Rényi instances, will come from the final computational campaign of the paper.</p>
+    <p>On DSJC125.1, ash608GPIA and ash958GPIA, the parity clique bound raises the lower bound of the preprocessing to the chromatic number. BPCOL+ then solves them as soon as the initial heuristic finds an optimal coloring, in less than one second each. These results have been confirmed by an independent run of the new version of the code on a different machine. The parity clique bound also raises the lower bound of the preprocessing on two other DIMACS instances, flat300_26_0 from 11 to 12 and DSJC1000.5 from 14 to 15; these values remain far below the chromatic number of flat300_26_0, 26, and the best known lower bound of DSJC1000.5, 73. All these results are preliminary: the complete results, on all the DIMACS and Erdős–Rényi instances, will come from the final computational campaign of the paper.</p>
   </div>
   <div class="pending gm-table">
     <div class="snap-scroll"><table class="snap-t">
@@ -157,6 +157,6 @@
   </div>
 </footer>
 <script src="assets/site.js"></script>
-<script src="assets/parity.js?v=202612142100"></script>
+<script src="assets/parity.js?v=202612142300"></script>
 </body>
 </html>

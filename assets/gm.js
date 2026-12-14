@@ -135,7 +135,7 @@
         if (Hedges.has(k)) cls += ' gr-h';
         else if (addLvl.has(k)) { const l = addLvl.get(k); cls += ' gr-n'; stroke = l === 'w' ? RED : LVL[l]; }
         const ln = el('line', {x1: xa, y1: ya, x2: xb, y2: yb, class: cls}, ge);
-        if (stroke) ln.setAttribute('stroke', stroke);
+        if (stroke) ln.style.stroke = stroke;
       }
       const gv = el('g', {}, svg);
       for (let v = 0; v < G.n; v++) {
@@ -163,7 +163,7 @@
         else html += `<p>Press <b>Next</b> to apply the first extension step.</p>`;
       } else {
         html += `<p>Extension step with <b>r = ${rd.r}</b> and apex <b>${vn(rd.w)}</b>. Each row is a vertex u of H and its images f<sub>1</sub>(u), …, f<sub>${rd.r - 1}</sub>(u); every edge uv of H gives the edges f<sub>i−1</sub>(u) f<sub>i</sub>(v), and the apex is adjacent to every f<sub>${rd.r - 1}</sub>(u).</p>`;
-        html += '<div class="gm-tw"><table class="gm-t"><thead><tr><th>u</th>' + Array.from({length: rd.r - 1}, (_, i) => `<th><span class="gm-dot" style="background:${LVL[i + 1]}"></span>f<sub>${i + 1}</sub>(u)</th>`).join('') + '</tr></thead><tbody>';
+        html += '<div class="gm-tw"><table class="gm-t pc-pi"><thead><tr><th>u</th>' + Array.from({length: rd.r - 1}, (_, i) => `<th><span class="gm-dot" style="background:${LVL[i + 1]}"></span>f<sub>${i + 1}</sub>(u)</th>`).join('') + '</tr></thead><tbody>';
         rd.S.forEach((u, j) => { html += `<tr data-j="${j}"><td>${vn(u)}</td>` + Array.from({length: rd.r - 1}, (_, i) => `<td>${vn(rd.f[i + 1][j])}</td>`).join('') + '</tr>'; });
         html += '</tbody></table></div>';
         html += `<p>The image of M<sub>${rd.r}</sub>(T) is in G, so χ(G) ≥ χ(T) + 1 = ${bound}.` + (s === run.rounds.length ? ` No further step with r ≤ ${st.R} was found.` : '') + '</p>';

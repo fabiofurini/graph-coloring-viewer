@@ -106,11 +106,13 @@
   const times = n => n === 0 ? 'does not occur' : n === 1 ? 'once' : n === 2 ? 'twice' : `${num(n)} times`;
   const vs = v => `v<sub>${v + 1}</sub>`;
   const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
-  const noun = (k, m) => (k === 2 ? 'edge' : k === 3 ? 'triangle' : `${k}-clique`) + (m === 1 ? '' : 's');
+  const noun = (k, m) => k === 2 ? (m === 1 ? 'edge' : 'edges') : k === 3 ? (m === 1 ? 'triangle' : 'triangles')
+    : `${m === 1 ? 'clique' : 'cliques'} with ${num(k)} vertices`;
+  const aNoun = k => (k === 2 ? 'an ' : 'a ') + noun(k, 1);
   const colorsOf = k => k === 2 ? 'two colors, red and blue' : `${num(k)} colors`;
   // why each chosen clique contains exactly one red vertex
   const oneEach = k => k === 2 ? 'the two endpoints of an edge receive different colors'
-    : `the ${num(k)} vertices of a ${noun(k, 1)} are pairwise adjacent, so they receive the ${num(k)} colors, one each`;
+    : `the ${num(k)} vertices of ${k === 3 ? 'a triangle' : 'such a clique'} are pairwise adjacent, so they receive the ${num(k)} colors, one each`;
 
   // "every other vertex occurs twice" / "every other vertex occurs an even number of times: v2 and v3 twice, v6 four times"
   function evenPart(d, skip, who) {
@@ -136,7 +138,7 @@
       const why = [`Suppose that ${gname} can be colored with ${colorsOf(k)}${k === 2 ? '' : ', and call one of them red'}. ` +
         `${m === 1 ? `The selected ${cl1} contains` : `Each of the ${num(m)} selected ${cl} contains`} exactly one red ${k === 2 ? 'endpoint' : 'vertex'}, so ${redOcc} must be ${num(m)}, an ${m % 2 ? 'odd' : 'even'} number.`];
       const odd = C.O.map(vs);
-      if (m % 2 === 0 && !C.O.length) why.push(`Every vertex occurs an even number of times, so ${redOcc} is even, whichever vertices are red. This agrees with ${num(m)}, so the count gives no contradiction. Try adding or removing ${k === 2 ? 'an edge' : 'a triangle'}.`);
+      if (m % 2 === 0 && !C.O.length) why.push(`Every vertex occurs an even number of times, so ${redOcc} is even, whichever vertices are red. This agrees with ${num(m)}, so the count gives no contradiction. Try adding or removing ${aNoun(k)}.`);
       else if (m % 2 === 0 && C.O.length === 2) why.push(`Only ${odd[0]} and ${odd[1]} occur an odd number of times. They are not adjacent, so they may have the same color: if both are red, or neither, ${redOcc} is even, as required, and the count gives no contradiction. It would give one if the two vertices with an odd count were adjacent.`);
       else if (m % 2 === 0) why.push(`${cap(num(C.O.length))} vertices occur an odd number of times: ${list(odd)}. Since m is even, the count only requires every color class to contain an even number of them, and this alone gives no contradiction.`);
       else if (C.O.length >= k) why.push(`${cap(num(C.O.length))} vertices occur an odd number of times: ${list(odd)}. They are at least as many as the ${num(k)} colors, so each color class may contain an odd number of them, and ${redOcc} may be odd, as required: the count gives no contradiction.`);
@@ -152,7 +154,7 @@
       a: `${evenPart(d, [], 'every vertex')}. Each red vertex therefore contributes an even number of occurrences, and so ${redOcc} is even, whichever vertices are red.`,
       b: `Vertex ${vs(u)} occurs ${times(d[u])}. Vertex ${vs(w)} cannot be red, because it is adjacent to ${vs(u)}. ${evenPart(d, [u, w], 'every other vertex')}, so each other red vertex adds an even number of occurrences. ${cap(redOcc)} is therefore odd.`,
       c: `Vertex ${vs(u)}, the only vertex that occurs an odd number of times (${times(d[u])}), is not red. ${evenPart(d, [u], 'every other vertex')}. Each red vertex therefore contributes an even number of occurrences, and ${redOcc} is even.`,
-      d: `Vertices ${vs(u)} and ${vs(w)}, the only vertices that occur an odd number of times (${times(d[u])} and ${times(d[w])}), are not red. ${evenPart(d, [u, w], 'every other vertex')}. Each red vertex therefore contributes an even number of occurrences, and ${redOcc} is even.`}[C.type];
+      d: `Vertices ${vs(u)} and ${vs(w)}, the only vertices that occur an odd number of times (${d[u] === d[w] ? `both ${times(d[u])}` : `${times(d[u])} and ${times(d[w])}`}), are not red. ${evenPart(d, [u, w], 'every other vertex')}. Each red vertex therefore contributes an even number of occurrences, and ${redOcc} is even.`}[C.type];
     const step4 = (C.type === 'b' ? `But it must also be ${num(m)}, an even number.` : `But it must be ${num(m)}, an odd number.`) +
       ` This is a contradiction. Hence, ${gname} cannot be colored with ${num(k)} colors, and χ&nbsp;≥&nbsp;${k + 1}.`;
     const Ostr = C.O.length ? `O = {${C.O.map(vs).join(', ')}}` : 'O is empty';
@@ -165,7 +167,7 @@
       interp: `In the notation used below, the family has m = ${m} ${cl}, d<sub>v</sub> is the number of occurrences of v, and O is the set of the vertices with d<sub>v</sub> odd: ${interp}.`};
   }
 
-  const core = {kCliques, omega, maximalStableSets, classify, dualCheck, eliminate, combToIdx, fstr, countCertificates, explain};
+  const core = {kCliques, omega, maximalStableSets, classify, dualCheck, eliminate, combToIdx, fstr, countCertificates, explain, noun};
   if (typeof module !== 'undefined' && module.exports) module.exports = core;
   if (typeof document === 'undefined') return;
 
@@ -183,7 +185,11 @@
     P: [[0, 175], [-45, 25], [-195, 85], [-150, -115], [45, 25], [195, 85], [150, -115]],
     L: {1: [0, -1], 4: [0, -1]}}; // counts of v2 and v5 above them, where there is no edge
   const coC7 = (() => { const E = []; for (let a = 0; a < 7; a++) for (let b = a + 1; b < 7; b++) { const s = Math.min(b - a, 7 - b + a); if (s > 1) E.push([a, b]); } return {n: 7, E, P: ring(7, 165)}; })();
-  // In order of difficulty. start: the indices of the initial family in the list of the k-cliques.
+  // join of K2 and C5: the cycle v1..v5 outside, the two adjacent vertices v6 and v7 in the middle
+  const joinK2C5 = {n: 7, E: cyc(5).concat([[5, 6]], [0, 1, 2, 3, 4].flatMap(i => [[i, 5], [i, 6]])),
+    P: ring(5, 175).concat([[-30, 6], [30, 6]])};
+  // C5, W5, Moser and the complement of C7 in order of difficulty, then the only certificate of type (d).
+  // start: the indices of the initial family in the list of the k-cliques.
   // chif: fractional chromatic number, computed outside the page by linear programming
   const EXS = [
     {label: 'C<sub>5</sub>', G: {n: 5, E: cyc(5), P: ring(5, 165)}, chi: 3, chif: '5/2', start: [0, 1, 2, 3, 4], gname: 'the cycle',
@@ -193,7 +199,9 @@
     {label: 'Moser spindle', G: moser, chi: 4, chif: '7/2', start: [0, 1, 2, 3], gname: 'the Moser spindle',
       about: 'the Moser spindle: two rhombi, each made of two triangles, share the vertex v<sub>1</sub>, and their top vertices v<sub>4</sub> and v<sub>7</sub> are adjacent'},
     {label: 'Complement of C<sub>7</sub>', G: coC7, chi: 4, chif: '7/2', start: [0, 1, 2, 4, 5], gname: 'the graph',
-      about: 'the complement of the cycle with seven vertices: v<sub>i</sub> and v<sub>j</sub> are adjacent unless they are consecutive around the circle'}];
+      about: 'the complement of the cycle with seven vertices: v<sub>i</sub> and v<sub>j</sub> are adjacent unless they are consecutive around the circle'},
+    {label: 'Join of K<sub>2</sub> and C<sub>5</sub>', G: joinK2C5, chi: 5, chif: '9/2', start: [0, 1, 2, 3, 4], gname: 'the graph',
+      about: 'the join of K<sub>2</sub> and C<sub>5</sub>: the cycle v<sub>1</sub>, …, v<sub>5</sub> and two adjacent vertices v<sub>6</sub> and v<sub>7</sub>, each adjacent to every vertex of the cycle; each clique with four vertices consists of v<sub>6</sub>, v<sub>7</sub> and an edge of the cycle'}];
   for (const ex of EXS) { ex.k = omega(ex.G); ex.Q = kCliques(ex.G, ex.k); ex.sets = maximalStableSets(ex.G); ex.nCert = countCertificates(ex.G, ex.k, ex.Q); }
   const st = {ex: 0, sel: null, found: null, step: null};
   const setStr = Q => '{' + Q.map(v => v + 1).join(', ') + '}';
@@ -258,9 +266,10 @@
       const Q = ex.Q[j], col = PAL[j % PAL.length];
       if (k === 2) el('line', {x1: P[Q[0]][0], y1: P[Q[0]][1], x2: P[Q[1]][0], y2: P[Q[1]][1], stroke: col, class: 'pc-q', 'data-j': j}, gq);
       else {
-        // shrink each triangle towards its centroid, so that triangles sharing an edge stay distinguishable
+        // shrink each clique towards its centroid, so that cliques sharing an edge stay distinguishable;
+        // the vertices are taken in angular order around the centroid, so that the polygon does not cross itself
         const mx = Q.reduce((s, v) => s + P[v][0], 0) / k, my = Q.reduce((s, v) => s + P[v][1], 0) / k;
-        const pts = Q.map(v => [mx + 0.86 * (P[v][0] - mx), my + 0.86 * (P[v][1] - my)].map(z => z.toFixed(1)).join(',')).join(' ');
+        const pts = Q.slice().sort((a, b) => Math.atan2(P[a][1] - my, P[a][0] - mx) - Math.atan2(P[b][1] - my, P[b][0] - mx)).map(v => [mx + 0.86 * (P[v][0] - mx), my + 0.86 * (P[v][1] - my)].map(z => z.toFixed(1)).join(',')).join(' ');
         el('polygon', {points: pts, fill: col, stroke: col, class: 'pc-q', 'data-j': j}, gq);
       }
     });
@@ -281,7 +290,7 @@
       const b = el('g', {class: 'pc-d' + (showParity && odd ? ' odd' : '') + (C.d[v] ? '' : ' zero')}, g);
       el('rect', {x: bx - 15, y: by - 10, width: 30, height: 20, rx: 10}, b);
       el('text', {x: bx, y: by + 4.5}, b).textContent = label;
-      el('title', {}, g).textContent = `v${v + 1} occurs in ${C.d[v]} of the selected ${k === 2 ? 'edges' : k === 3 ? 'triangles' : 'cliques'}` + (C.d[v] % 2 ? ' (odd)' : ' (even)');
+      el('title', {}, g).textContent = `v${v + 1} occurs in ${C.d[v]} of the selected ${noun(k, 2)}` + (C.d[v] % 2 ? ' (odd)' : ' (even)');
       g.addEventListener('mouseenter', () => hl({v}));
       g.addEventListener('mouseleave', () => hl(null));
     }
@@ -296,11 +305,11 @@
       box.appendChild(b);
     });
     // side panel
-    const nm = k === 2 ? 'edges' : k === 3 ? 'triangles' : k + '-cliques';
+    const nm = noun(k, 2);
     $('pcSize').textContent = `${G.n} vertices · ${G.E.length} edges · largest cliques: ${k} vertices · chromatic number ${ex.chi}`;
-    $('pcQh').innerHTML = `The ${ex.Q.length} ${nm} of the graph: click to select`;
+    $('pcQh').innerHTML = `The ${ex.Q.length} ${nm}${k >= 4 ? '' : ' of the graph'}: click to select`;
     $('pcBound').innerHTML = X.cert ? (level >= 4 ? `χ ≥ ${k + 1}` : `χ ≥ ${k} <span class="pc-bsub">so far: the clique bound</span>`) : `χ ≥ ${k} <span class="pc-bsub">the clique bound</span>`;
-    $('pcCount').innerHTML = `<p class="pc-h">Occurrences in the ${C.m} selected ${C.m === 1 ? nm.slice(0, -1) : nm}</p><div class="gm-tw pc-dt"><table class="gm-t pc-pi"><thead><tr><th>Vertex</th>` +
+    $('pcCount').innerHTML = `<p class="pc-h">Occurrences in the ${C.m} selected ${noun(k, C.m)}</p><div class="gm-tw pc-dt"><table class="gm-t pc-pi"><thead><tr><th>Vertex</th>` +
       C.d.map((_, v) => `<th>v<sub>${v + 1}</sub></th>`).join('') + '</tr></thead><tbody><tr><td>Occurs</td>' +
       C.d.map(x => `<td class="${x % 2 ? 'odd' : ''}">${x}</td>`).join('') + '</tr></tbody></table></div>';
     let html = '';
@@ -314,8 +323,8 @@
     } else {
       html += X.why.map(p => `<p>${p}</p>`).join('');
       if (C.m) {
-        if (st.found === 'no' || ex.nCert === 0) html += `<p>No family of the ${nm} of this graph gives a contradiction of this kind. This does not mean that the graph can be colored with ${k} colors: the parity argument can prove that more colors are needed, never that fewer suffice.</p>`;
-        else if (ex.nCert) html += `<p>Other families of the ${nm} of this graph do give a contradiction: add or remove some ${nm}, or press <b>Find a certificate</b>. Not finding one in the current selection says nothing about the colorings of the graph.</p>`;
+        if (st.found === 'no' || ex.nCert === 0) html += `<p>In this graph, no family of ${nm} gives a contradiction of this kind. This does not mean that the graph can be colored with ${k} colors: the parity argument can prove that more colors are needed, never that fewer suffice.</p>`;
+        else if (ex.nCert) html += `<p>In this graph, other families of ${nm} do give a contradiction: add or remove some ${nm}, or press <b>Find a certificate</b>. Not finding one in the current selection says nothing about the colorings of the graph.</p>`;
       }
     }
     $('pcPanel').innerHTML = html;
@@ -323,12 +332,12 @@
     if ($('pcPrev')) $('pcPrev').addEventListener('click', () => { st.step--; draw(); });
     if ($('pcNext')) $('pcNext').addEventListener('click', () => { st.step++; draw(); });
     drawDual(ex, X);
-    $('pcCap').innerHTML = `The graph is ${ex.about}. Click ${k === 2 ? 'an edge' : 'a triangle'} in the list to add it to the family or to remove it; point at ${k === 2 ? 'an edge' : 'a triangle'} or at a vertex to see which vertices and ${nm} it involves. The badge next to each vertex counts the selected ${nm} that contain it; a ring marks an odd count. In the argument, a red vertex is red in the assumed coloring, a dashed red border marks a vertex that cannot be red` + (C.type === 'b' ? ', and the dashed red line is the edge that forbids it' : '') + `. <b>Find a certificate</b> runs the elimination of Section 03 on all the ${nm}.`;
+    $('pcCap').innerHTML = `The graph is ${ex.about}. Click ${k >= 4 ? 'a clique' : aNoun(k)} in the list to add it to the family or to remove it; point at ${k >= 4 ? 'a clique' : aNoun(k)} or at a vertex to see which vertices and ${k >= 4 ? 'cliques' : nm} it involves. The badge next to each vertex counts the selected ${k >= 4 ? 'cliques' : nm} that contain it; a ring marks an odd count. In the argument, a red vertex is red in the assumed coloring, a dashed red border marks a vertex that cannot be red` + (C.type === 'b' ? ', and the dashed red line is the edge that forbids it' : '') + `. <b>Find a certificate</b> runs the elimination of Section 03 on all the ${nm}.`;
   }
 
   function drawDual(ex, X) {
     const C = X.C, G = ex.G, k = ex.k, box = $('pcDual');
-    if (!X.cert) { box.innerHTML = '<p>The current selection does not prove that more colors are needed, so it gives no dual solution. Select a family that does, or press <b>Find a certificate</b>.</p>'; return; }
+    if (!X.cert) { box.innerHTML = `<p>The current selection does not prove that more than ${k} colors are needed, so this construction does not provide a dual solution of value strictly larger than ${k}. Select a family that does, or press <b>Find a certificate</b>.</p>`; return; }
     const [u, w] = C.O;
     const formula = {a: 'd<sub>v</sub> / (m − 1)', b: `(d<sub>v</sub> + 1) / m for v ∈ {v<sub>${u + 1}</sub>, v<sub>${w + 1}</sub>}, and d<sub>v</sub> / m otherwise`,
       c: `(d<sub>v</sub> − 1) / (m − 1) for v = v<sub>${u + 1}</sub>, and d<sub>v</sub> / (m − 1) otherwise`,

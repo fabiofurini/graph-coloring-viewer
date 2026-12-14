@@ -345,6 +345,7 @@ textarea{background:var(--paper);border:1px solid #cecec3;border-radius:4px;padd
 .zdd{width:100%;max-height:780px}
 @media(max-width:560px){.z-sets.two{grid-template-columns:1fr}}
 @media(max-width:560px){.z-ctl .seg button{padding:7px 8px;font-size:12px}.z-ctl .k5-size{margin-left:0}}
+@media(max-width:760px){#pcEx{display:flex;flex-wrap:wrap}#pcEx button{flex:1 1 auto;border-bottom:1px solid #e1dfd6}}
 .fam-back{display:inline-block;margin-bottom:6px}
 .pending summary{cursor:pointer;list-style:none}
 .pending summary::-webkit-details-marker{display:none}

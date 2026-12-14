@@ -6,7 +6,7 @@
 <title>The generalized Mycielski bound — BPCOL+: Exact Graph Coloring by Branch-and-Price</title>
 <meta name="description" content="The generalized Mycielski bound: a lower bound on the chromatic number that finds in a graph the image of a generalized Mycielskian of a clique. With it, BPCOL+ solves all the Insertions and FullIns instances of DIMACS, and proves the chromatic number of 1-Insertions_6 and 3-Insertions_5.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=202612142100">
+<link rel="stylesheet" href="assets/style.css?v=202612142300">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -118,7 +118,8 @@
     <p class="formula-line">(i) f<sub>i−1</sub>(u) f<sub>i</sub>(v) and f<sub>i−1</sub>(v) f<sub>i</sub>(u) are edges of G for every edge uv of H and every i = 1, …, r − 1;<br>(ii) w f<sub>r−1</sub>(u) is an edge of G for every vertex u of H.</p>
     <p>Then the map that sends (x, i) to f<sub>i</sub> applied to the image of x, and the apex to w, is a homomorphism from M<sub>r</sub>(T) to G. By the theorem, χ(G) ≥ χ(T) + 1. The step replaces H by its union with the new edges and T by M<sub>r</sub>(T), and the bound grows by one. After t steps,</p>
     <p class="formula-line">χ(G) ≥ |K| + t.</p>
-    <p>With r = 2 the step is the extension of the Mycielski bound already used by BPCOL+. Longer paths, r ≥ 3, satisfy (i) and (ii) when no single level suffices. In BPCOL+, r goes from 1 to 6; the maps are found by filtering the candidate images level by level and by a short backtracking search, and the procedure is repeated from several cliques. It stops after a fixed number of operations, not after a time limit, so its result is the same on every machine.</p>
+    <p>The theorem is applied to T, which is obtained from a clique. Its image H need not itself be a generalized Mycielskian, and applying the construction directly to H might fail to increase its chromatic number: for r ≥ 3, M<sub>r</sub>(H) can have the same chromatic number as H. It is T, built from a clique by generalized Mycielskians, that guarantees that the bound grows by one at every step; H only records where the image of T lies in G.</p>
+    <p>With r = 2 the step is the extension step of the Mycielski bound of Hebrard and Katsirelos (2020), already used by BPCOL+, so the new bound generalizes their construction: every certificate of their bound is a sequence of steps with r = 2. Longer paths, r ≥ 3, satisfy (i) and (ii) when no single level suffices. In BPCOL+, r goes from 1 to 6; the maps are found by filtering the candidate images level by level and by a short backtracking search, and the procedure is repeated from several cliques. It stops after a fixed number of operations, not after a time limit, so its result is the same on every machine. The two implemented procedures, ours and that of Hebrard and Katsirelos, are heuristics with different search strategies and limits, so neither value is guaranteed to be at least the other; BPCOL+ keeps the largest of its bounds.</p>
   </div>
 </div>
 </section>
@@ -227,7 +228,7 @@
 <tr class=""><td data-l="Instance">will199GPIA</td><td class="num" data-l="|V|">701</td><td class="num" data-l="|E|">7,065</td><td class="num" data-l="Before">6</td><td class="num" data-l="New bound"><b>7</b></td><td data-l="Steps r">3</td></tr>
       </tbody>
     </table></div>
-    <p class="note">Before: the maximum of the clique bound and of the Mycielski bound. New bound: the generalized Mycielski bound; steps r: the value of r of each extension step, in order. The best bounds known for the two open instances are those reported in the paper.</p>
+    <p class="note">Before: the maximum of the clique bound and of the Mycielski bound. New bound: the generalized Mycielski bound; steps r: the value of r of each extension step, in order. The sequence of extension steps found by the algorithm need not coincide with the sequence used to construct the graph: 1-Insertions_6 is built from K<sub>2</sub> by five generalized Mycielskians with r = 3 (Section 06), whereas the algorithm finds the steps 3, 5, 5, 5, 5. The algorithm only needs to find a homomorphic image that certifies the same lower bound. The best bounds known for the two open instances are those reported in the paper.</p>
   </div>
 </section>
 
@@ -250,6 +251,6 @@
 </footer>
 <script src="assets/site.js"></script>
 <script src="assets/gmcore.js"></script>
-<script src="assets/gm.js?v=202612142100"></script>
+<script src="assets/gm.js?v=202612142300"></script>
 </body>
 </html>
