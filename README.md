@@ -10,7 +10,7 @@ BPCOL+ solves 96 of the 137 DIMACS instances within one hour. The site contains 
 
 - [`index.html`](index.html): home page.
 - [`bound.html`](bound.html): the generalized Mycielski bound, a new lower bound of the preprocessing (not yet in the arXiv version), with two figures computed in the browser (`assets/gmcore.js`, `assets/gm.js`).
-- [`parity.html`](parity.html): the parity clique bound, the second new lower bound of the preprocessing (not yet in the arXiv version), with a figure computed in the browser (`assets/parity.js`).
+- [`parity.html`](parity.html): the parity bound, the second new lower bound of the preprocessing (not yet in the arXiv version), with a figure computed in the browser (`assets/parity.js`).
 - [`gallery.html`](gallery.html): one card per instance.
 - [`viewer.html`](viewer.html): draws a graph and a coloring, lists the color classes and checks every edge in the browser. It also reads your own files (DIMACS graph; coloring as `v c` lines, one color per line, or one class per line). `viewer.html?instance=NAME` opens a solved instance.
 - [`instances/`](instances): the DIMACS instances (`.col`); [`colorings/`](colorings): the optimal colorings (`.sol`, one line `v c` per vertex, both numbered from 1); [`gallery.json`](gallery.json): the 96 solved instances with their chromatic numbers.

@@ -403,7 +403,7 @@ textarea{background:var(--paper);border:1px solid #cecec3;border-radius:4px;padd
 .gm-hom-f path{fill:var(--ink)}
 .gm-hom-f text{font-family:var(--serif);font-style:italic;font-size:20px;fill:var(--ink);text-anchor:middle}
 .gm-news a{color:var(--red);text-decoration:underline;text-underline-offset:3px}
-/* parity.html: the parity clique bound */
+/* parity.html: the parity bound */
 .pc-e{stroke:#b9b5a6;stroke-width:1.4}
 .pc-uw{stroke:var(--red);stroke-width:3;stroke-dasharray:7 5}
 .pc-dot{fill:var(--paper);stroke:var(--ink);stroke-width:1.3}

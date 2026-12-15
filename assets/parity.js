@@ -1,4 +1,4 @@
-// Figure of parity.html: the parity clique bound on small graphs. The user chooses a family of
+// Figure of parity.html: the parity bound on small graphs. The user chooses a family of
 // k-cliques; the page counts how many chosen cliques contain each vertex (d_v), explains in four steps
 // why the family rules out every coloring with k colors (or why it does not), and, in a separate panel,
 // builds the dual solution pi and checks it on every maximal stable set. The button "Find a certificate"
