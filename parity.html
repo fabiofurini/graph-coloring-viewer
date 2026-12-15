@@ -6,7 +6,7 @@
 <title>The parity clique bound — BPCOL+: Exact Graph Coloring by Branch-and-Price</title>
 <meta name="description" content="The parity clique bound: a lower bound on the chromatic number that counts the cliques of a graph modulo 2. Each certificate gives an explicit dual solution of the linear relaxation, before the column generation starts. With it, BPCOL+ solves ash608GPIA and ash958GPIA in less than one second.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=202612142300">
+<link rel="stylesheet" href="assets/style.css?v=202612151200">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -144,7 +144,7 @@
 <div class="wrap msec" id="literature"><div class="prose">
   <p class="eyebrow">06 / Literature and proofs</p>
   <h2>What is known, and what is proved.</h2>
-  <p>De Loera, Lee, Malkin and Margulies (2011) proved that ash331GPIA, ash608GPIA and ash958GPIA are not 3-colorable with Nullstellensatz certificates of degree one over GF(2), for a different polynomial encoding of the colorings. We are not aware of previous uses of the parity system of the k-cliques for arbitrary k, of the dual solutions of Section 04, or of their use in a branch-and-price algorithm. The cuts of Section 04 are {0, ½}-Chvátal–Gomory cuts in the sense of Caprara and Fischetti (1996).</p>
+  <p>De Loera, Lee, Malkin and Margulies (2011) proved that ash331GPIA, ash608GPIA and ash958GPIA are not 3-colorable with Nullstellensatz certificates of degree one over GF(2), for a different polynomial encoding of the colorings. The parity argument itself has a long history. A family of type (a) of Section 03, an odd number of cliques in which every vertex belongs to an even number of members, is the mechanism of the parity proofs of the Kochen–Specker theorem of quantum mechanics: in the proof with 18 vectors of Cabello, Estebaranz and García-Alcaine (1996), the nine orthogonal bases are nine 4-cliques of the orthogonality graph, and every vector belongs to two of them. Lisoněk, Raussendorf and Singh (2014) search for such families by enumerating the cliques of the orthogonality graph and applying linear algebra over GF(2). The cuts of Section 04 are {0, ½}-Chvátal–Gomory cuts in the sense of Caprara and Fischetti (1996), related to the strengthened clique-family inequalities of Letchford and Ventura (2021). What BPCOL+ adds is the use of these constructions in the preprocessing of a branch-and-price algorithm for graph coloring: the search of the k-cliques for the four types of certificates, an explicit family returned with each certificate, and a dual solution available before the column generation starts.</p>
   <p>The parity argument and the dual solutions of the four types are proved in Lean 4, as the other results of the paper. The enumeration of the cliques and the elimination are not part of the formal proof: they only produce the certificate, and the independent check described above verifies that it satisfies the hypotheses of the theorems. The certificates of the figure and of the example of ash958GPIA were also checked by separate programs, written for this page.</p>
   <p class="method-more"><a href="bound.html">The generalized Mycielski bound →</a> &nbsp; <a href="method.html">The rest of the method →</a></p>
 </div></div>
@@ -157,6 +157,6 @@
   </div>
 </footer>
 <script src="assets/site.js"></script>
-<script src="assets/parity.js?v=202612142300"></script>
+<script src="assets/parity.js?v=202612151200"></script>
 </body>
 </html>
