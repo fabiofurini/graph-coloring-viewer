@@ -23,7 +23,7 @@ function drawThumb(canvas, t){
   let p = 0;
   t.sizes.forEach((s, k) => {
     g.strokeStyle = cols[k]; g.lineWidth = n > 120 ? 7 : 5; g.lineCap = 'butt';
-    g.beginPath(); g.arc(c, c, R + 7, ang(p) - Math.PI / n + 0.01, ang(p + s - 1) + Math.PI / n - 0.01); g.stroke();
+    const e = Math.min(0.01, 0.4 * Math.PI / n); g.beginPath(); g.arc(c, c, R + 7, ang(p) - Math.PI / n + e, ang(p + s - 1) + Math.PI / n - e); g.stroke();
     p += s;
   });
   if (n <= 160) {
