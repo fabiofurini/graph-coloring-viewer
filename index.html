@@ -74,8 +74,23 @@
     <div><span class="step-no">STEP 05</span><h3>Branch-and-price</h3><p>The tree branches on the most fractional stable set and prices on the reduced ZDD. A node is closed only when its safe lower bound reaches the number of colors of the best coloring known.</p></div>
   </div>
   <div class="snap">
-    <p class="snap-h">Computational results</p>
-    <p class="snap-lead">The comparison of BPCOL+ with the seven exact algorithms with public source code, on the 137 DIMACS instances and on the 5,000 Erdős–Rényi instances, will be reported here after the final computational campaign of the paper.</p>
+    <p class="snap-h">Computational results: DIMACS instances</p>
+    <p class="snap-lead">On the 137 DIMACS instances, BPCOL+ solves 111 instances to proven optimality within one hour, more than each of the seven exact algorithms with public source code.</p>
+    <div class="snap-scroll"><table class="snap-t">
+      <thead><tr><th>Algorithm</th><th>DIMACS · 137 instances</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Algorithm"><a class="inline" href="https://github.com/heldstephan/exactcolors" title="Source code of exactcolors">exactcolors</a></td><td data-l="DIMACS"><b>65</b> solved</td></tr>
+        <tr><td data-l="Algorithm"><a class="inline" href="https://bitbucket.org/gkatsi/gc-cdcl/src/master/sota/Segundo/DSATUR/" title="Source code of DSATUR">DSATUR</a></td><td data-l="DIMACS"><b>71</b> solved</td></tr>
+        <tr><td data-l="Algorithm"><a class="inline" href="https://bitbucket.org/gkatsi/gc-cdcl/src/master/" title="Source code of gc-cdcl">gc-cdcl</a></td><td data-l="DIMACS"><b>83</b> solved</td></tr>
+        <tr><td data-l="Algorithm"><a class="inline" href="https://github.com/marijnheule/clicolcom" title="Source code of CliColCom">CliColCom</a></td><td data-l="DIMACS"><b>91</b> solved</td></tr>
+        <tr><td data-l="Algorithm"><a class="inline" href="https://github.com/s6dafabe/popsatgcpbcp" title="Source code of POP-S">POP-S</a></td><td data-l="DIMACS"><b>90</b> solved<sup>*</sup></td></tr>
+        <tr><td data-l="Algorithm"><a class="inline" href="https://zenodo.org/records/17328845" title="Source code of Assignment">Assignment</a></td><td data-l="DIMACS"><b>91</b> solved</td></tr>
+        <tr><td data-l="Algorithm"><a class="inline" href="https://zenodo.org/records/17328845" title="Source code of ZykovColor">ZykovColor</a></td><td data-l="DIMACS"><b>94</b> solved</td></tr>
+        <tr class="me"><td data-l="Algorithm">BPCOL+</td><td data-l="DIMACS"><b>111</b> solved</td></tr>
+      </tbody>
+    </table></div>
+    <p class="snap-n">All eight algorithms were run by us, with a time limit of one hour per instance. Each name links to the source code of the algorithm; Assignment and ZykovColor share one archive. The <a class="inline" href="gallery.html">gallery</a> shows an optimal coloring of each of the 111 instances solved by BPCOL+. The results on the 5,000 Erdős–Rényi instances will be reported here after the final computational campaign of the paper.</p>
+    <p class="snap-n snap-fn"><sup>*</sup> In the literature, POP-S is reported to solve 91 DIMACS instances.</p>
   </div>
 </section>
 
