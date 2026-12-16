@@ -11,6 +11,7 @@ function palette(k){
 }
 // Thumbnail of a coloring: vertices on a circle grouped by color class, a sample of the edges as chords.
 function drawThumb(canvas, t){
+  if (!t) return;
   const dpr = window.devicePixelRatio || 1, S = canvas.clientWidth || 220;
   canvas.width = S * dpr; canvas.height = S * dpr;
   const g = canvas.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);

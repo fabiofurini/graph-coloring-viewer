@@ -1,6 +1,6 @@
 // Gallery: one card per family of DIMACS instances; a family opens on its instances, and the search lists instances by name.
 (async () => {
-  const [gal, thumbs] = await Promise.all([fetch('gallery.json').then(r => r.json()), fetch('assets/thumbs.json').then(r => r.json())]);
+  const [gal, thumbs] = await Promise.all([fetch('gallery.json', {cache: 'no-cache'}).then(r => r.json()), fetch('assets/thumbs.json', {cache: 'no-cache'}).then(r => r.json())]);
   const grid = document.getElementById('cards'), q = document.getElementById('q'), count = document.getElementById('count'), back = document.getElementById('famBack');
   const ok = gal.filter(g => g.coloring), pend = gal.filter(g => !g.coloring);
   const fmt = x => Number(x).toLocaleString('en-US');
