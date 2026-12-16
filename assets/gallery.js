@@ -46,5 +46,5 @@
     tr.querySelector('td a').textContent = g.name; dl.appendChild(tr);
   }
   const tb = document.getElementById('pending');
-  for (const g of pend.sort((a, b) => a.name.localeCompare(b.name))) { const tr = document.createElement('tr'); tr.innerHTML = `<td></td><td>${g.family}</td><td class="num">${fmt(g.n)}</td><td class="num">${fmt(g.m)}</td><td class="num">${g.chi}</td>`; tr.firstChild.textContent = g.name; tb.appendChild(tr); }
+  if (tb) for (const g of pend.sort((a, b) => a.name.localeCompare(b.name))) { const tr = document.createElement('tr'); tr.innerHTML = `<td></td><td>${g.family}</td><td class="num">${fmt(g.n)}</td><td class="num">${fmt(g.m)}</td><td class="num">${g.chi}</td>`; tr.firstChild.textContent = g.name; tb.appendChild(tr); }
 })();
