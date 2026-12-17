@@ -203,7 +203,7 @@
       ? `Σπ = ${fq(C.sumq)}, and π is dual feasible: a set is removed if its reduced cost exceeds τ − Σπ = <b>${fq(C.thr)}</b>.`
       : `π is not dual feasible (minimum reduced cost rc* = ${fq(C.rcStar)}): a set is removed if its reduced cost exceeds τ − Σπ − (τ − 1) rc* = <b>${fq(C.thr)}</b>.`)
       + ` ${nr ? `${nr} of ${sets.length} sets removed.` : 'No set is removed.'}`
-      + (nk === 0 ? ` <span class="z-proof">No set survives: no coloring with ${st.tau} color${st.tau > 1 ? 's' : ''} exists, so χ &gt; ${st.tau}.</span>` : '');
+      + (nk === 0 ? ` <span class="z-proof">No set survives: no coloring with ${st.tau} color${st.tau > 1 ? 's' : ''} exists, so χ(G) &gt; ${st.tau}.</span>` : '');
     // sets
     $('zSets').innerHTML = sets.map((m, i) => `<li data-i="${i}" class="${keep[i] ? '' : 'gone'}" tabindex="0"><span class="z-sn">S<sub>${i + 1}</sub></span><span class="z-sv">{${bits(m, g.n).map(vs).join(', ')}}</span><span class="z-rc">reduced cost ${fq(rc[i])}${keep[i] ? '' : ' · removed'}</span></li>`).join('');
     $('zSets').classList.toggle('two', sets.length > 10);

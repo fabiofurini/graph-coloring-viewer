@@ -16,7 +16,7 @@
     a.querySelector('strong').textContent = title; a.querySelector('canvas').dataset.g = thumb;
     grid.appendChild(a); io.observe(a); return a;
   };
-  const instCard = g => card('viewer.html?instance=' + encodeURIComponent(g.name), g.name, `χ = ${g.chi}`, `${fmt(g.n)} vertices · ${fmt(g.m)} edges`, g.name, `${g.name}: ${g.n} vertices, chromatic number ${g.chi}. Open in the viewer`);
+  const instCard = g => card('viewer.html?instance=' + encodeURIComponent(g.name), g.name, `χ(G) = ${g.chi}`, `${fmt(g.n)} vertices · ${fmt(g.m)} edges`, g.name, `${g.name}: ${g.n} vertices, chromatic number ${g.chi}. Open in the viewer`);
   const show = () => {
     const s = q.value.trim().toLowerCase(), f = decodeURIComponent((location.hash.match(/^#family=(.+)$/) || [])[1] || '');
     const fam = fams.find(x => x.f === f);
@@ -31,7 +31,7 @@
     } else {
       for (const x of fams) {
         const ns = x.xs.map(g => g.n), cs = x.xs.map(g => g.chi), k = x.xs.length;
-        card('#family=' + encodeURIComponent(x.f), x.f, `${k} instance${k > 1 ? 's' : ''}`, `${range(Math.min(...ns), Math.max(...ns))} vertices · χ = ${range(Math.min(...cs), Math.max(...cs))}`, x.rep.name, `Family ${x.f}: ${k} colorings. Show the instances`);
+        card('#family=' + encodeURIComponent(x.f), x.f, `${k} instance${k > 1 ? 's' : ''}`, `${range(Math.min(...ns), Math.max(...ns))} vertices · χ(G) = ${range(Math.min(...cs), Math.max(...cs))}`, x.rep.name, `Family ${x.f}: ${k} colorings. Show the instances`);
       }
       back.hidden = true;
       count.textContent = `${ok.length} colorings in ${fams.length} families`;

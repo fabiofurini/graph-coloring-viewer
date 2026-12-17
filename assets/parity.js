@@ -156,7 +156,7 @@
       c: `Vertex ${vs(u)}, the only vertex that occurs an odd number of times (${times(d[u])}), is not red. ${evenPart(d, [u], 'every other vertex')}. Each red vertex therefore contributes an even number of occurrences, and ${redOcc} is even.`,
       d: `Vertices ${vs(u)} and ${vs(w)}, the only vertices that occur an odd number of times (${d[u] === d[w] ? `both ${times(d[u])}` : `${times(d[u])} and ${times(d[w])}`}), are not red. ${evenPart(d, [u, w], 'every other vertex')}. Each red vertex therefore contributes an even number of occurrences, and ${redOcc} is even.`}[C.type];
     const step4 = (C.type === 'b' ? `But it must also be ${num(m)}, an even number.` : `But it must be ${num(m)}, an odd number.`) +
-      ` This is a contradiction. Hence, ${gname} cannot be colored with ${num(k)} colors, and χ&nbsp;≥&nbsp;${k + 1}.`;
+      ` This is a contradiction. Hence, ${gname} cannot be colored with ${num(k)} colors, and χ(G)&nbsp;≥&nbsp;${k + 1}.`;
     const Ostr = C.O.length ? `O = {${C.O.map(vs).join(', ')}}` : 'O is empty';
     const interp = {
       a: `m = ${m} is odd and ${Ostr}: a certificate of type (a)`,
@@ -308,7 +308,7 @@
     const nm = noun(k, 2);
     $('pcSize').textContent = `${G.n} vertices · ${G.E.length} edges · largest cliques: ${k} vertices · chromatic number ${ex.chi}`;
     $('pcQh').innerHTML = `The ${ex.Q.length} ${nm}${k >= 4 ? '' : ' of the graph'}: click to select`;
-    $('pcBound').innerHTML = X.cert ? (level >= 4 ? `χ ≥ ${k + 1}` : `χ ≥ ${k} <span class="pc-bsub">so far: the clique bound</span>`) : `χ ≥ ${k} <span class="pc-bsub">the clique bound</span>`;
+    $('pcBound').innerHTML = X.cert ? (level >= 4 ? `χ(G) ≥ ${k + 1}` : `χ(G) ≥ ${k} <span class="pc-bsub">so far: the clique bound</span>`) : `χ(G) ≥ ${k} <span class="pc-bsub">the clique bound</span>`;
     $('pcCount').innerHTML = `<p class="pc-h">Occurrences in the ${C.m} selected ${noun(k, C.m)}</p><div class="gm-tw pc-dt"><table class="gm-t pc-pi"><thead><tr><th>Vertex</th>` +
       C.d.map((_, v) => `<th>v<sub>${v + 1}</sub></th>`).join('') + '</tr></thead><tbody><tr><td>Occurs</td>' +
       C.d.map(x => `<td class="${x % 2 ? 'odd' : ''}">${x}</td>`).join('') + '</tr></tbody></table></div>';
@@ -344,7 +344,7 @@
       d: `(d<sub>v</sub> − 1) / (m − 1) for v ∈ {v<sub>${u + 1}</sub>, v<sub>${w + 1}</sub>}, and d<sub>v</sub> / (m − 1) otherwise`}[C.type];
     const chk = dualCheck(G, C.num, C.den, ex.sets);
     const sum = fstr(C.sum, C.den), extra = fstr(C.sum - k * C.den, C.den);
-    let h = `<p>The argument above needs no linear programming. The same family also gives an explicit solution of the dual of the linear relaxation of the set-covering formulation: a weight π<sub>v</sub> ≥ 0 on each vertex such that every stable set has total weight at most 1. Any such π proves χ<sub>f</sub> ≥ Σ<sub>v</sub> π<sub>v</sub>, where χ<sub>f</sub> is the fractional chromatic number, the value of the relaxation.</p>`;
+    let h = `<p>The argument above needs no linear programming. The same family also gives an explicit solution of the dual of the linear relaxation of the set-covering formulation: a weight π<sub>v</sub> ≥ 0 on each vertex such that every stable set has total weight at most 1. Any such π proves χ<sub>f</sub>(G) ≥ Σ<sub>v</sub> π<sub>v</sub>, where χ<sub>f</sub>(G) is the fractional chromatic number, the value of the relaxation.</p>`;
     h += `<p><b>Weights.</b> With m = ${C.m} and the counts d<sub>v</sub> of the figure, π<sub>v</sub> = ${formula}:</p>`;
     h += '<div class="gm-tw"><table class="gm-t pc-pi"><thead><tr><th>Vertex</th>' + C.d.map((_, v) => `<th>v<sub>${v + 1}</sub></th>`).join('') + '</tr></thead><tbody>';
     h += '<tr><td>d<sub>v</sub></td>' + C.d.map(x => `<td>${x}</td>`).join('') + '</tr>';
@@ -353,7 +353,7 @@
     const items = ex.sets.map(S => { const s = S.reduce((t, v) => t + C.num[v], 0); return `<li${s === chk.best ? ' class="max"' : ''}>{${S.map(v => v + 1).join(', ')}}: ${fstr(s, C.den)}</li>`; }).join('');
     h += `<p><b>Check on the stable sets.</b> It is enough to check the ${chk.count} maximal stable sets of the graph, since removing vertices from a stable set never increases its weight. Their weights are:</p><ul class="pc-sets">${items}</ul>`;
     h += chk.ok ? `<p>The largest is ${fstr(chk.best, C.den)} ≤ 1, so π is a feasible dual solution.</p>` : '<p class="gm-warn">π is not dual feasible.</p>';
-    h += `<p><b>From the fractional bound to the integer bound.</b> χ<sub>f</sub> ≥ ${sum}` + (sum === ex.chif ? `, which is the fractional chromatic number of this graph` : ` (here χ<sub>f</sub> = ${ex.chif})`) + `. Since χ is an integer and χ ≥ χ<sub>f</sub>, rounding up gives χ ≥ ⌈${sum}⌉ = ${k + 1}, the bound of the parity argument.</p>`;
+    h += `<p><b>From the fractional bound to the integer bound.</b> χ<sub>f</sub>(G) ≥ ${sum}` + (sum === ex.chif ? `, which is the fractional chromatic number of this graph` : ` (here χ<sub>f</sub>(G) = ${ex.chif})`) + `. Since χ(G) is an integer and χ(G) ≥ χ<sub>f</sub>(G), rounding up gives χ(G) ≥ ⌈${sum}⌉ = ${k + 1}, the bound of the parity argument.</p>`;
     box.innerHTML = h;
   }
   pick(0);

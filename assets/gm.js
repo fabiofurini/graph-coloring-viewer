@@ -153,12 +153,12 @@
       }
       // panel
       const bound = run.clique.length + s;
-      $('gmBound').innerHTML = `χ ≥ ${bound}`;
+      $('gmBound').innerHTML = `χ(G) ≥ ${bound}`;
       $('gmStep').textContent = s === 0 ? 'Start' : `Step ${s} of ${run.rounds.length}`;
       $('gmPrev').disabled = s === 0; $('gmNext').disabled = s === run.rounds.length;
       let html = '';
       if (s === 0) {
-        html += `<p>Start from the clique {${run.clique.map(vn).join(', ')}}: H is this clique, T = K<sub>${run.clique.length}</sub>, and χ ≥ ${run.clique.length}.</p>`;
+        html += `<p>Start from the clique {${run.clique.map(vn).join(', ')}}: H is this clique, T = K<sub>${run.clique.length}</sub>, and χ(G) ≥ ${run.clique.length}.</p>`;
         if (!run.rounds.length) html += `<p class="gm-warn">No extension step with r ≤ ${st.R} was found: the bound stays at ${bound}.` + (st.R === 2 ? ' Allow longer paths (r ≤ 6) to continue.' : '') + '</p>';
         else html += `<p>Press <b>Next</b> to apply the first extension step.</p>`;
       } else {
