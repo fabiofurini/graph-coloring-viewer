@@ -504,3 +504,9 @@ polygon.pc-q{fill-opacity:.2;stroke-width:1.6;stroke-linejoin:round}
 .pnext{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-top:34px;padding-bottom:60px;font-size:15px}
 .pnext a{color:var(--red);text-decoration:underline;text-underline-offset:3px}
 @media(max-width:860px){.flow>li{grid-template-columns:1fr;gap:12px}.mcards{grid-template-columns:1fr}}
+/* Displayed optimization models (method page) */
+.model{width:max-content;max-width:100%;box-sizing:border-box;display:grid;grid-template-columns:auto auto auto;justify-content:start;gap:8px 22px;align-items:baseline;font-family:var(--serif);font-size:19px;line-height:1.5;margin:24px 0 26px;padding:18px 26px;background:var(--paper);border:1px solid var(--line);border-radius:5px;overflow-x:auto}
+.model .k{color:var(--muted);font-style:italic}
+.model .q{color:var(--muted);font-size:16px;white-space:nowrap}
+.model .t{grid-column:1/-1;font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin-bottom:2px}
+@media(max-width:560px){.model{font-size:16px;gap:6px 12px;padding:14px 16px}.model .q{font-size:14px}}

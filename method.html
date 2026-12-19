@@ -6,7 +6,7 @@
 <title>Method — BPCOL+: Exact Graph Coloring by Branch-and-Price</title>
 <meta name="description" content="How BPCOL+ colors a graph exactly, step by step: preprocessing and lower bounds, initial colorings, column generation at the root node, a reduced decision diagram of the stable sets, and branch-and-price. Each component has its own page.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=202612191230">
+<link rel="stylesheet" href="assets/style.css?v=202612191410">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -52,10 +52,26 @@
 <div class="wrap msec" id="formulation"><div class="prose">
   <p class="eyebrow">02 / The formulation</p>
   <h2>Colors as stable sets.</h2>
-  <p>The vertices that receive the same color form a stable set: no edge joins two of them. A coloring with k colors is therefore a choice of k stable sets that together contain every vertex, and χ(G) is the smallest such k. It is enough to consider the maximal stable sets, to which no vertex can be added: a vertex covered twice can be removed from one of its sets.</p>
-  <p>With a binary variable ξ<sub>S</sub> for each maximal stable set S, the problem is a set-covering problem: minimize the number of chosen sets, Σ<sub>S</sub> ξ<sub>S</sub>, so that every vertex belongs to at least one chosen set. A graph has exponentially many maximal stable sets, so the linear relaxation is solved by column generation: it starts from a few sets and adds a new one only when it can improve the relaxation. With the dual values π<sub>v</sub> ≥ 0 of the vertices, the reduced cost of a set S is</p>
-  <p class="formula-line">rc(S, π) = 1 − Σ<sub>v ∈ S</sub> π<sub>v</sub>,</p>
-  <p>and finding a set of negative reduced cost, the pricing problem, is a maximum-weight stable set problem with the weights π. The optimal value of the relaxation is the fractional chromatic number χ<sub>f</sub>(G), and ⌈χ<sub>f</sub>(G)⌉ is a lower bound on χ(G).</p>
+  <p>The vertices that receive the same color form a stable set: no edge joins two of them. A coloring with k colors is therefore a choice of k stable sets that together contain every vertex, and χ(G) is the smallest such k. It is enough to consider the maximal stable sets, to which no vertex can be added.</p>
+  <p>Let 𝒮 be the family of all maximal stable sets of G, and, for each vertex v ∈ V, let 𝒮(v) ⊆ 𝒮 be the maximal stable sets that contain v. For each S ∈ 𝒮, a binary variable ξ<sub>S</sub> is equal to 1 if and only if S is chosen, that is, if S is one of the color classes. The set-covering formulation of Mehrotra and Trick (1996) reads:</p>
+  <div class="model" role="math" aria-label="Set-covering formulation: minimize the sum of xi_S over all maximal stable sets S, subject to: for every vertex v, the sum of xi_S over the maximal stable sets containing v is at least 1; xi_S binary.">
+    <span class="t">Set-covering formulation</span>
+    <span class="k">min</span><span>Σ<sub>S ∈ 𝒮</sub> ξ<sub>S</sub></span><span></span>
+    <span class="k">s.t.</span><span>Σ<sub>S ∈ 𝒮(v)</sub> ξ<sub>S</sub> ≥ 1,</span><span class="q">v ∈ V,</span>
+    <span></span><span>ξ<sub>S</sub> ∈ {0, 1},</span><span class="q">S ∈ 𝒮.</span>
+  </div>
+  <p>The objective counts the chosen sets, that is, the colors, and the constraint of a vertex v asks that v belongs to at least one chosen set. The optimal value is χ(G). A vertex may be covered more than once; a coloring is then obtained by giving it the color of any one of its chosen sets.</p>
+  <p>Replacing ξ<sub>S</sub> ∈ {0, 1} with ξ<sub>S</sub> ≥ 0 gives the linear relaxation, the master problem. Its optimal value is the fractional chromatic number χ<sub>f</sub>(G), and ⌈χ<sub>f</sub>(G)⌉ is a lower bound on χ(G). Its dual has a variable π<sub>v</sub> for each vertex v, the dual value of the covering constraint of v, and a constraint for each maximal stable set:</p>
+  <div class="model" role="math" aria-label="Dual of the linear relaxation: maximize the sum of pi_v over all vertices, subject to: for every maximal stable set S, the sum of pi_v over the vertices of S is at most 1; pi_v nonnegative.">
+    <span class="t">Dual of the linear relaxation</span>
+    <span class="k">max</span><span>Σ<sub>v ∈ V</sub> π<sub>v</sub></span><span></span>
+    <span class="k">s.t.</span><span>Σ<sub>v ∈ S</sub> π<sub>v</sub> ≤ 1,</span><span class="q">S ∈ 𝒮,</span>
+    <span></span><span>π<sub>v</sub> ≥ 0,</span><span class="q">v ∈ V.</span>
+  </div>
+  <p>By linear-programming duality, the optimal value of the dual is also χ<sub>f</sub>(G), so every dual-feasible vector π gives a lower bound: Σ<sub>v</sub> π<sub>v</sub> ≤ χ<sub>f</sub>(G) ≤ χ(G). For example, on the cycle C<sub>5</sub> every stable set has at most two vertices, so π<sub>v</sub> = ½ for every vertex is dual feasible; it gives χ<sub>f</sub>(C<sub>5</sub>) ≥ 5/2, and therefore χ(C<sub>5</sub>) ≥ 3.</p>
+  <p>The slack of the dual constraint of a set S is the reduced cost of its variable ξ<sub>S</sub>:</p>
+  <p class="formula-line">rc(S, π) = 1 − Σ<sub>v ∈ S</sub> π<sub>v</sub>.</p>
+  <p>A graph has exponentially many maximal stable sets, so the master problem is solved by column generation. It starts from a few sets, the restricted master problem, and solves it to obtain dual values π; then it looks for a set S with rc(S, π) &lt; 0, that is, a dual constraint violated by π, and adds its column. This search is the pricing problem: a maximum-weight stable set problem with the weights π. When no such set exists, π is dual feasible, and the relaxation is solved.</p>
 </div></div>
 </section>
 
