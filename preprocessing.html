@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preprocessing — BPCOL+: Exact Graph Coloring by Branch-and-Price</title>
+<meta name="description" content="The preprocessing of BPCOL+: four lower bounds on the chromatic number, two of them new, graph reductions, the vertex order of the decision diagram, and the initial colorings computed by DSatur and the MMT heuristic.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css?v=202612191230">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><img src="assets/favicon.svg" width="30" height="30" alt="">BPCOL+<span>Exact graph coloring</span></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" aria-label="Main">
+      <a href="method.html" aria-current="page">Method</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="viewer.html">Viewer</a>
+      <a href="https://arxiv.org/abs/2606.08356" rel="noopener">arXiv ↗</a>
+      <a class="nav-box" href="index.html#paper">Paper and code<span>→</span></a>
+    </nav>
+  </div>
+</header>
+<nav class="mnav" aria-label="The method"><div class="wrap">
+  <span class="mnav-l">The method</span>
+  <a href="method.html">Overview</a>
+  <a href="preprocessing.html" aria-current="page">Preprocessing</a>
+  <a class="mnav-sub" href="bound.html">Generalized Mycielski bound</a>
+  <a class="mnav-sub" href="parity.html">Parity bound</a>
+  <a href="pricing.html">Pricing and branching</a>
+  <a href="zdd.html">ZDD and reduced ZDD</a>
+</div></nav>
+<main id="main">
+<section class="wrap page-head">
+  <a class="back" href="method.html">← Method</a>
+  <p class="eyebrow">The method · Steps 01 and 02</p>
+  <h1>A smaller graph, a <em>stronger</em> bound.</h1>
+  <p class="lead">Before the column generation, BPCOL+ computes a lower bound on the chromatic number χ(G), uses it to remove vertices that do not change χ(G), and finds a first coloring. When the lower bound and the number of colors of this coloring are equal, the instance is solved without column generation.</p>
+  <nav class="toc" aria-label="On this page"><a href="#bounds">Four lower bounds</a><a href="#reductions">Graph reductions</a><a href="#order">The vertex order</a><a href="#initial">Initial colorings</a></nav>
+</section>
+
+<section class="wrap msec" id="bounds">
+  <div class="prose">
+    <p class="eyebrow">01 / Four lower bounds</p>
+    <h2>The largest of four bounds.</h2>
+    <p>BPCOL+ first computes a lower bound LB on χ(G), the largest of four bounds. The first is the clique bound, the size of a clique. The clique is found within a fixed budget of elementary operations, so that the result does not depend on the machine: a short run of the branch-and-bound algorithm of Tomita et al. (2003, 2010), which on most instances proves that the clique is maximum, followed if needed by a tabu search and by a second run of the branch and bound with the remaining budget. The second is the Mycielski bound of Hebrard and Katsirelos (2020), computed with their greedy heuristic, which looks for the Mycielskian of a subgraph and can certify more colors than the size of the largest clique.</p>
+    <p>The other two bounds are new, and each has its own page. Both are computed within budgets of elementary operations too.</p>
+  </div>
+  <div class="mcards">
+    <a class="mcard" href="bound.html"><h3>The generalized Mycielski bound</h3><p>It looks in the graph for the image of a generalized Mycielskian of a clique, and extends the Mycielski bound to these graphs. It helps on graphs whose largest clique is small, such as the Insertions and FullIns families of DIMACS.</p><span>How the bound works →</span></a>
+    <a class="mcard" href="parity.html"><h3>The parity bound</h3><p>When the best bound is the size k of a clique, it looks for a family of cliques with k vertices whose counts modulo 2 rule out every coloring with k colors, and raises the bound by one. Each certificate gives an explicit dual solution of the linear relaxation.</p><span>How the bound works →</span></a>
+  </div>
+</section>
+
+<section class="alt">
+<div class="wrap msec" id="reductions"><div class="prose">
+  <p class="eyebrow">02 / Graph reductions</p>
+  <h2>Remove the vertices that cannot matter.</h2>
+  <p>With LB, the graph is reduced by two rules of Lucet, Mendes and Moukrim (2004), applied until no vertex can be removed. A vertex u is removed if another vertex is adjacent to all the neighbors of u: u can take the color of that vertex. A vertex of degree smaller than LB is removed: whatever the coloring of the other vertices, one of the LB colors is free for it. After each removal, the degrees and the neighborhoods are updated.</p>
+  <p>The removed vertices are colored afterwards without new colors. If at any point at most LB vertices remain, the instance is solved: the remaining vertices can be colored with LB colors, and LB colors are necessary.</p>
+</div></div>
+</section>
+
+<section class="wrap msec" id="order"><div class="prose">
+  <p class="eyebrow">03 / The vertex order</p>
+  <h2>An order for the decision diagram.</h2>
+  <p>The remaining vertices are then ordered by a decomposition of the graph into paths (Morrison, Sewell and Jacobson 2014). The vertices are partitioned into vertex-disjoint paths: each path starts from a vertex of minimum degree among those not yet visited, and is extended by an unvisited neighbor of minimum degree. The vertices are ordered as they appear along the paths. This is the order of the vertices in the <a href="zdd.html">ZDD</a>, whose size can depend strongly on it.</p>
+</div></section>
+
+<section class="alt">
+<div class="wrap msec" id="initial"><div class="prose">
+  <p class="eyebrow">04 / Initial colorings</p>
+  <h2>A first coloring, and the first columns.</h2>
+  <p>A first coloring is computed by the DSatur heuristic of Brélaz (1979), and improved by the first phase of the MMT heuristic of Malaguti, Monaci and Toth (2008), an evolutionary algorithm based on tabu search, which looks for colorings with fewer and fewer colors. We modified the implementation of the authors in two respects: its budgets are counts of elementary operations, not times, so that the colorings do not depend on the speed of the machine, and its data structures are reimplemented (bit sets for the adjacency, the color classes and the uncolored vertices, copies of the changed vertices only, incremental greedy colorings). The implementation changes reduce computing time; in our regression tests, they reproduced the same colorings at fixed operation budgets. Its random numbers come from a fixed seed.</p>
+  <p>The best coloring gives the upper bound UB, and its color classes are the first columns of the <a href="pricing.html">column generation</a>. If UB = LB, the instance is solved.</p>
+</div></div>
+</section>
+<nav class="wrap pnext" aria-label="Previous and next page"><a href="method.html">← Overview</a><a href="bound.html">Next: The generalized Mycielski bound →</a></nav>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p>BPCOL+: an exact branch-and-price algorithm for graph coloring, by M. Zheng, <a class="author" href="https://www.hbku.edu.qa/en/node/24541" target="_blank" rel="noopener">R. Baldacci</a>, <a class="author" href="https://fabiofurini.github.io/" target="_blank" rel="noopener">F. Furini</a> and <a class="author" href="https://cm.hust.edu.cn/info/1774/24559.htm" target="_blank" rel="noopener">Q. Wu</a>, <a href="https://arxiv.org/abs/2606.08356">arXiv:2606.08356</a> (2026). Instances: DIMACS benchmark (Johnson and Trick 1996).</p>
+    <p><a href="https://github.com/fabiofurini/graph-coloring-viewer">Source of this site ↗</a> · MIT License</p>
+  </div>
+</footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

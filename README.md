@@ -9,6 +9,10 @@ Optimal colorings of the DIMACS graph coloring instances solved by BPCOL+, the b
 BPCOL+ solves 111 of the 137 DIMACS instances within one hour. The site contains the optimal colorings of all of them, each checked on every edge of the original graph.
 
 - [`index.html`](index.html): home page.
+- [`method.html`](method.html): overview of the method (the problem, the set-covering formulation, the five steps of the algorithm), with one page per component, all linked by a method navigation bar:
+  - [`preprocessing.html`](preprocessing.html): lower bounds, graph reductions, vertex order and initial colorings;
+  - [`pricing.html`](pricing.html): column generation, the pricers, safe bounds and branching;
+  - [`zdd.html`](zdd.html): the ZDD and the reduced ZDD, with a figure computed in the browser (`assets/zdd.js`).
 - [`bound.html`](bound.html): the generalized Mycielski bound, a new lower bound of the preprocessing (not yet in the arXiv version), with two figures computed in the browser (`assets/gmcore.js`, `assets/gm.js`).
 - [`parity.html`](parity.html): the parity bound, the second new lower bound of the preprocessing (not yet in the arXiv version), with a figure computed in the browser (`assets/parity.js`).
 - [`gallery.html`](gallery.html): one card per family of instances, opening on its instances (thumbnails in `assets/thumbs.json`).

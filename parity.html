@@ -6,7 +6,7 @@
 <title>The parity bound — BPCOL+: Exact Graph Coloring by Branch-and-Price</title>
 <meta name="description" content="The parity bound: a lower bound on the chromatic number that counts the cliques of a graph modulo 2. Each certificate gives an explicit dual solution of the linear relaxation, before the column generation starts. With it, BPCOL+ solves ash608GPIA and ash958GPIA in less than one second.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=202612151200">
+<link rel="stylesheet" href="assets/style.css?v=202612191230">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -15,9 +15,7 @@
     <a class="brand" href="index.html"><img src="assets/favicon.svg" width="30" height="30" alt="">BPCOL+<span>Exact graph coloring</span></a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav id="nav" aria-label="Main">
-      <a href="method.html">Method</a>
-      <a href="bound.html">Mycielski bound</a>
-      <a href="parity.html" aria-current="page">Parity bound</a>
+      <a href="method.html" aria-current="page">Method</a>
       <a href="gallery.html">Gallery</a>
       <a href="viewer.html">Viewer</a>
       <a href="https://arxiv.org/abs/2606.08356" rel="noopener">arXiv ↗</a>
@@ -25,9 +23,18 @@
     </nav>
   </div>
 </header>
+<nav class="mnav" aria-label="The method"><div class="wrap">
+  <span class="mnav-l">The method</span>
+  <a href="method.html">Overview</a>
+  <a href="preprocessing.html">Preprocessing</a>
+  <a class="mnav-sub" href="bound.html">Generalized Mycielski bound</a>
+  <a class="mnav-sub" href="parity.html" aria-current="page">Parity bound</a>
+  <a href="pricing.html">Pricing and branching</a>
+  <a href="zdd.html">ZDD and reduced ZDD</a>
+</div></nav>
 <main id="main">
 <section class="wrap page-head">
-  <a class="back" href="index.html">← Home</a>
+  <a class="back" href="method.html">← Method</a>
   <p class="eyebrow">A parity-based preprocessing bound · December 2026</p>
   <h1>Cliques counted modulo 2: one more color, <em>before the column generation.</em></h1>
   <p class="lead">A lower bound computed in the preprocessing of BPCOL+. When the best lower bound is the size k of a clique, it looks for a family of cliques with k vertices whose counts modulo 2 rule out every coloring with k colors. Each certificate gives an explicit solution of the dual of the linear relaxation, so the bound is available before the column generation starts, at a small cost. With it, BPCOL+ solves ash608GPIA and ash958GPIA in less than one second.</p>
@@ -146,9 +153,9 @@
   <h2>What is known, and what is proved.</h2>
   <p>De Loera, Lee, Malkin and Margulies (2011) proved that ash331GPIA, ash608GPIA and ash958GPIA are not 3-colorable with Nullstellensatz certificates of degree one over GF(2), for a different polynomial encoding of the colorings. The parity argument itself has a long history. A family of type (a) of Section 03, an odd number of cliques in which every vertex belongs to an even number of members, is the mechanism of the parity proofs of the Kochen–Specker theorem of quantum mechanics: in the proof with 18 vectors of Cabello, Estebaranz and García-Alcaine (1996), the nine orthogonal bases are nine 4-cliques of the orthogonality graph, and every vector belongs to two of them. Lisoněk, Raussendorf and Singh (2014) search for such families by enumerating the cliques of the orthogonality graph and applying linear algebra over GF(2). The inequalities behind the dual solutions of the four types are rank-one Chvátal–Gomory cuts, related to the strengthened clique-family inequalities of Letchford and Ventura (2021). What BPCOL+ adds is the use of these constructions in the preprocessing of a branch-and-price algorithm for graph coloring: the search of the k-cliques for the four types of certificates, an explicit family returned with each certificate, and a dual solution available before the column generation starts.</p>
   <p>The parity argument and the dual solutions of the four types are proved in Lean 4 in full generality, as the other propositions of the paper. The enumeration of the cliques and the elimination are not part of the formal proof: they only produce the certificate, and the independent check described above verifies that it satisfies the hypotheses of the theorems. The certificates of the figure and of the example of ash958GPIA were also checked by separate programs, written for this page.</p>
-  <p class="method-more"><a href="bound.html">The generalized Mycielski bound →</a> &nbsp; <a href="method.html">The rest of the method →</a></p>
 </div></div>
 </section>
+<nav class="wrap pnext" aria-label="Previous and next page"><a href="bound.html">← The generalized Mycielski bound</a><a href="pricing.html">Next: Pricing and branching →</a></nav>
 </main>
 <footer class="site-footer">
   <div class="wrap footer-inner">

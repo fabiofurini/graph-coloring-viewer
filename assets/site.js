@@ -32,3 +32,8 @@ function drawThumb(canvas, t){
     t.sizes.forEach((s, k) => { g.fillStyle = cols[k]; for (let j = 0; j < s; j++, p++) { g.beginPath(); g.arc(c + R * Math.cos(ang(p)), c + R * Math.sin(ang(p)), r, 0, 7); g.fill(); } });
   }
 }
+// Method pages: on narrow screens, scroll the method navigation so that the current page is visible.
+(() => {
+  const cur = document.querySelector('.mnav a[aria-current=page]'); if (!cur) return;
+  const bar = cur.parentElement; bar.scrollLeft = Math.max(0, cur.offsetLeft - bar.clientWidth / 2 + cur.offsetWidth / 2);
+})();

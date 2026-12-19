@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The ZDD and the reduced ZDD — BPCOL+: Exact Graph Coloring by Branch-and-Price</title>
+<meta name="description" content="The zero-suppressed decision diagram (ZDD) of the maximal stable sets, the pricing problem as a longest path on it, and the reduced ZDD of BPCOL+, built directly with reduced-cost fixing so that it contains only the stable sets that can belong to a better coloring. With an interactive figure.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css?v=202612191230">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><img src="assets/favicon.svg" width="30" height="30" alt="">BPCOL+<span>Exact graph coloring</span></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" aria-label="Main">
+      <a href="method.html" aria-current="page">Method</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="viewer.html">Viewer</a>
+      <a href="https://arxiv.org/abs/2606.08356" rel="noopener">arXiv ↗</a>
+      <a class="nav-box" href="index.html#paper">Paper and code<span>→</span></a>
+    </nav>
+  </div>
+</header>
+<nav class="mnav" aria-label="The method"><div class="wrap">
+  <span class="mnav-l">The method</span>
+  <a href="method.html">Overview</a>
+  <a href="preprocessing.html">Preprocessing</a>
+  <a class="mnav-sub" href="bound.html">Generalized Mycielski bound</a>
+  <a class="mnav-sub" href="parity.html">Parity bound</a>
+  <a href="pricing.html">Pricing and branching</a>
+  <a href="zdd.html" aria-current="page">ZDD and reduced ZDD</a>
+</div></nav>
+<main id="main">
+<section class="wrap page-head">
+  <a class="back" href="method.html">← Method</a>
+  <p class="eyebrow">The method · Step 04</p>
+  <h1>One diagram for the stable sets, <em>reduced</em> to those that can help.</h1>
+  <p class="lead">After the column generation of the root node, BPCOL+ solves the pricing problem on a zero-suppressed decision diagram (ZDD) of the maximal stable sets. When the gap at the root node is small, it builds the diagram directly without the stable sets that cannot belong to a coloring better than the best one known: the reduced ZDD.</p>
+  <nav class="toc" aria-label="On this page"><a href="#zdd">The ZDD</a><a href="#pricing">Pricing on the ZDD</a><a href="#fixing">Reduced-cost fixing</a><a href="#reduced">The reduced ZDD</a><a href="#restart">The restart at the root node</a><a href="#examples">The examples of the figure</a></nav>
+</section>
+
+<section class="wrap msec" id="zdd">
+  <div class="prose">
+    <p class="eyebrow">01 / The ZDD</p>
+    <h2>All maximal stable sets in one diagram.</h2>
+    <p>A zero-suppressed decision diagram (ZDD) encodes a family of sets as paths. The vertices are ordered v<sub>1</sub>, …, v<sub>n</sub>, with the <a href="preprocessing.html#order">order computed in the preprocessing</a>, and each node of the diagram is associated with a vertex. From each node, a solid arc (the high arc) includes its vertex in the set and a dashed arc (the low arc) excludes it; each path from the root to the terminal 1 is one maximal stable set. Nodes associated with the same vertex and with the same two children are merged, so a diagram can be much smaller than the list of the sets it encodes. The complete ZDD is built by the recursive algorithm of Morrison et al. (2016), which merges these nodes through a hash table.</p>
+    <p>The first example below is the one of the paper: a cycle on six vertices with the chord v<sub>1</sub>v<sub>4</sub>, which has four maximal stable sets. Point at a set to see its path; the diagram is computed in the page, so it can also be drawn for the other three graphs.</p>
+  </div>
+  <figure class="zfig" id="zfig">
+    <div class="z-ctl">
+      <div class="seg" id="zEx" role="group" aria-label="Example graph"></div>
+      <div class="seg" id="zddView" role="group" aria-label="Which diagram"><button type="button" data-z="c" aria-pressed="true">Complete ZDD</button><button type="button" data-z="r" aria-pressed="false">Reduced ZDD</button></div>
+      <span class="k5-size" id="zddSize"></span>
+    </div>
+    <div class="zfig-grid">
+      <div class="zfig-left">
+        <svg class="zg" id="zG" viewBox="-8 -10 246 232" role="img" aria-label="The example graph"></svg>
+        <div class="z-duals">
+          <p class="z-h">Dual values π <button type="button" class="z-reset" id="zReset">reset</button></p>
+          <div class="z-pis" id="zPis"></div>
+          <div class="z-tau"><span class="z-h">Target τ (colors)</span><span class="z-step"><button type="button" id="zTm" aria-label="Decrease τ">−</button><b id="zT"></b><button type="button" id="zTp" aria-label="Increase τ">+</button></span></div>
+          <p class="z-thr" id="zThr" aria-live="polite"></p>
+        </div>
+        <ul class="z-sets" id="zSets"></ul>
+      </div>
+      <div class="zfig-right"><svg class="zdd" id="zD" role="img" aria-label="Zero-suppressed decision diagram of the maximal stable sets"></svg></div>
+    </div>
+    <figcaption><span class="fig-no">FIG. 01</span><span id="zddCap"></span></figcaption>
+  </figure>
+</section>
+
+<section class="alt">
+<div class="wrap msec" id="pricing"><div class="prose">
+  <p class="eyebrow">02 / Pricing on the ZDD</p>
+  <h2>The best column is a longest path.</h2>
+  <p>To price with the dual values π, each high arc receives the scaled dual value of its vertex and each low arc the value zero. The weight of a path is then the dual weight of its stable set, and the column of minimum reduced cost is a longest path from the root to the terminal 1, computed by dynamic programming in topological order. After a column has been added, and after a set has been forbidden by branching, its path is removed from the diagram, so that the set cannot be generated again; the <a href="pricing.html#tree">pricing page</a> describes how the ZDD is used in the search tree.</p>
+</div></div>
+</section>
+
+<section class="wrap msec" id="fixing"><div class="prose">
+  <p class="eyebrow">03 / Reduced-cost fixing</p>
+  <h2>Keep only the sets that can still help.</h2>
+  <p>A coloring better than the best one known uses at most τ = UB − 1 colors. For a dual-feasible vector π, Σ<sub>v</sub> π<sub>v</sub> is a lower bound on the relaxation, and a stable set S whose reduced cost satisfies</p>
+  <p class="formula-line">rc(S, π) &gt; τ − Σ<sub>v</sub> π<sub>v</sub></p>
+  <p>cannot belong to any coloring with at most τ colors: its variable can be fixed to zero. This is reduced-cost fixing, a classical argument of integer programming (Dantzig, Fulkerson and Johnson 1954). Since π ≥ 0, the reduced cost of a stable set is at most 1, so the test can fix a set only when τ − Σ<sub>v</sub> π<sub>v</sub> &lt; 1, that is, when the gap UB − Σ<sub>v</sub> π<sub>v</sub> at the root node is smaller than two. These are the instances that are close to optimality, but on which optimality is hard to prove. A dual vector that is not yet dual feasible, from an intermediate iteration of the column generation, can be used too, with a threshold that also depends on its minimum reduced cost.</p>
+</div></section>
+
+<section class="alt">
+<div class="wrap msec" id="reduced"><div class="prose">
+  <p class="eyebrow">04 / The reduced ZDD</p>
+  <h2>Built directly, never in full.</h2>
+  <p>When the gap at the root node is smaller than two, BPCOL+ applies reduced-cost fixing during the construction of the diagram, instead of building the complete ZDD and reducing it afterwards. The recursion that builds the diagram follows partial stable sets, and a branch is pruned as soon as a test certifies that every maximal stable set that extends the current partial set can be fixed to zero. The resulting diagram encodes exactly the maximal stable sets that pass all the tests, without building the complete ZDD and without listing the sets it keeps. When the gap is two or more, BPCOL+ builds the complete ZDD.</p>
+  <p>Several dual vectors are used, because a set that one of them cannot fix may be fixed by another. They come from the last iterations of the root column generation, and from a dual formulation that produces alternative dual-feasible solutions, chosen so that they can fix the columns of the current optimal solution of the relaxation. All the tests are carried out with scaled integer dual values, in exact integer arithmetic.</p>
+</div></div>
+</section>
+
+<section class="wrap msec" id="restart"><div class="prose">
+  <p class="eyebrow">05 / The restart at the root node</p>
+  <h2>A relaxation that can prove optimality.</h2>
+  <p>With the reduced ZDD as pricer, the column generation of the root node is restarted. Every coloring with at most τ colors uses only stable sets of the reduced ZDD, so the value z<sub>τ</sub> of the restarted relaxation is a lower bound on the number of colors of such a coloring. If ⌈z<sub>τ</sub>⌉ &gt; τ, no such coloring exists, and the best coloring known is optimal without branching. Otherwise, the search continues in the tree, with the reduced ZDD as pricer.</p>
+  <p>The value z<sub>τ</sub> is not a lower bound on χ(G), and it can exceed χ(G) = UB without contradiction: the colorings with UB colors may use stable sets removed by the tests, which are valid only for the colorings with at most τ colors.</p>
+</div></section>
+
+<section class="alt">
+<div class="wrap msec" id="examples"><div class="prose">
+  <p class="eyebrow">06 / The examples of the figure</p>
+  <h2>Four small graphs.</h2>
+  <p>In the first example, take the target τ = 2, as if the best coloring known used three colors. The vector π = (1, 0, 0, 1, 0, 0) gives Σπ = 2, so the threshold is 2 − 2 = 0. The sets S<sub>3</sub> and S<sub>4</sub> have reduced cost 1 &gt; 0 and are never created: switch <a href="#zfig">the figure</a> to the reduced ZDD to see the diagram that remains.</p>
+  <p>The dual values and the target can be changed in the figure. The second graph has eight vertices and chromatic number 3; the vector π shown, with Σπ = 3, is an optimal dual solution. With τ = 3, the threshold is 0: four of its seven maximal stable sets have reduced cost 1 and are removed, and the diagram shrinks from 13 to 8 nodes. On the odd cycle C<sub>5</sub>, the vector with π<sub>v</sub> = ½ for every vertex is dual feasible and gives Σπ = 5/2; with τ = 2, the threshold is −½ and every maximal stable set, of reduced cost 0, is removed: the reduced ZDD is empty, which proves that no coloring with two colors exists. The same happens for the Moser spindle with τ = 3. When π is not dual feasible, the figure applies the rule for a vector that is not necessarily dual feasible, whose threshold τ − Σπ − (τ − 1) rc* also depends on the minimum reduced cost rc* &lt; 0.</p>
+  <p class="method-more"><a href="index.html#paper">The paper, with the proofs and the experiments →</a></p>
+</div></div>
+</section>
+<nav class="wrap pnext" aria-label="Previous and next page"><a href="pricing.html">← Pricing and branching</a><a href="method.html">Back to the overview →</a></nav>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p>BPCOL+: an exact branch-and-price algorithm for graph coloring, by M. Zheng, <a class="author" href="https://www.hbku.edu.qa/en/node/24541" target="_blank" rel="noopener">R. Baldacci</a>, <a class="author" href="https://fabiofurini.github.io/" target="_blank" rel="noopener">F. Furini</a> and <a class="author" href="https://cm.hust.edu.cn/info/1774/24559.htm" target="_blank" rel="noopener">Q. Wu</a>, <a href="https://arxiv.org/abs/2606.08356">arXiv:2606.08356</a> (2026). Instances: DIMACS benchmark (Johnson and Trick 1996).</p>
+    <p><a href="https://github.com/fabiofurini/graph-coloring-viewer">Source of this site ↗</a> · MIT License</p>
+  </div>
+</footer>
+<script src="assets/site.js"></script>
+<script src="assets/zdd.js"></script>
+</body>
+</html>

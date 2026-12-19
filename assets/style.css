@@ -476,3 +476,31 @@ polygon.pc-q{fill-opacity:.2;stroke-width:1.6;stroke-linejoin:round}
 }
 @media(max-width:1240px){.brand span{display:none}}
 .scr{font-family:"STIX Two Math","Cambria Math","Latin Modern Math",serif;font-size:1.2em;line-height:1}
+/* Method pages: secondary navigation, the five steps of the overview, previous/next links */
+.mnav{background:var(--paper);border-bottom:1px solid var(--line)}
+.mnav .wrap{display:flex;align-items:center;gap:6px 24px;overflow-x:auto;white-space:nowrap;padding-top:13px;padding-bottom:13px;font-size:14px;scrollbar-width:thin}
+.mnav .wrap>*{flex-shrink:0}
+.mnav-l{color:var(--red);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.mnav a{color:var(--muted);text-decoration:none;padding:3px 0;border-bottom:2px solid transparent}
+.mnav a:hover{color:var(--ink)}
+.mnav a[aria-current=page]{color:var(--ink);border-bottom-color:var(--red)}
+.mnav a.mnav-sub::before{content:"↳ ";color:var(--line)}
+.flow{list-style:none;margin:36px 0 0;padding:0;border-top:1px solid var(--line)}
+.flow>li{display:grid;grid-template-columns:110px minmax(0,1fr) 270px;gap:34px;padding:30px 0;border-bottom:1px solid var(--line)}
+.flow .step-no{margin:6px 0 0}
+.flow h3{margin:0 0 10px}
+.flow p{margin:0;font-size:15px;line-height:1.8;color:var(--muted)}
+.flow .stop{font-size:14px;line-height:1.7;color:var(--ink);border-left:2px solid var(--green);padding-left:14px;align-self:start}
+.flow .stop b{display:block;color:var(--green);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+.flow .more{margin-top:12px;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 20px}
+.flow .more a,.step-more a{color:var(--red);text-decoration:underline;text-underline-offset:3px}
+.step-more{margin:12px 0 0;font-size:14px}
+.mcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;max-width:820px;margin-top:30px}
+.mcard{display:block;background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:22px 24px;color:var(--ink);text-decoration:none}
+.mcard:hover{border-color:var(--red)}
+.mcard h3{font-size:21px;margin:0 0 8px}
+.mcard p{margin:0;font-size:14.5px;line-height:1.75;color:var(--muted)}
+.mcard span{display:block;margin-top:12px;font-size:14px;color:var(--red)}
+.pnext{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-top:34px;padding-bottom:60px;font-size:15px}
+.pnext a{color:var(--red);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:860px){.flow>li{grid-template-columns:1fr;gap:12px}.mcards{grid-template-columns:1fr}}
