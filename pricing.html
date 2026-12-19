@@ -86,7 +86,7 @@
 <div class="wrap msec" id="branching"><div class="prose">
   <p class="eyebrow">06</p>
   <h2>Branching</h2>
-  <p>At a node, if the solution ξ* of the master problem is integral, or if the safe lower bound reaches UB, the node is closed. Otherwise BPCOL+ branches on the most fractional variable ξ<sub>S</sub>: in the left child the set S is chosen (ξ<sub>S</sub> = 1), in the right child it is forbidden (ξ<sub>S</sub> = 0). This rule, branching on the master variables, was used for graph coloring by Malaguti, Monaci and Toth (2011) and by Morrison et al. (2016).</p>
+  <p>At a node, if the solution ξ* of the master problem is integral, or if the safe lower bound reaches UB, the node is closed. Otherwise BPCOL+ branches on the most fractional variable ξ<sub>S</sub>: in the left child the set S is chosen (ξ<sub>S</sub> = 1), in the right child it is forbidden (ξ<sub>S</sub> = 0). This rule, branching on the master variables, was used for the graph coloring problem by Malaguti, Monaci and Toth (2011) and by Morrison et al. (2016).</p>
   <p>Both decisions are enforced in the restricted master problem by changing a bound of the variable: its lower bound becomes 1 when S is chosen, its upper bound 0 when S is forbidden, and the original bounds are restored when the search backtracks. The structure of the restricted master problem never changes, so the LP solver can start from the previous basis. In the pricing, a chosen set covers its vertices, whose dual values are set to zero, and a forbidden set is removed from the ZDD, so that it cannot be generated again. Forbidding sets can leave a vertex without any column that covers it; in that case artificial columns with a single vertex restore the feasibility of the restricted master problem.</p>
   <p>Branching on master variables is known to disrupt the structure of the pricing problem: a forbidden set must not be generated again, which a maximum-weight stable set algorithm cannot easily enforce. On the ZDD, a set is removed by changing only its own path in the diagram. The search tree is explored depth first.</p>
 </div></div>
@@ -95,7 +95,7 @@
 </main>
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <p>BPCOL+: an exact branch-and-price algorithm for graph coloring, by M. Zheng, <a class="author" href="https://www.hbku.edu.qa/en/node/24541" target="_blank" rel="noopener">R. Baldacci</a>, <a class="author" href="https://fabiofurini.github.io/" target="_blank" rel="noopener">F. Furini</a> and <a class="author" href="https://cm.hust.edu.cn/info/1774/24559.htm" target="_blank" rel="noopener">Q. Wu</a>, <a href="https://arxiv.org/abs/2606.08356">arXiv:2606.08356</a> (2026). Instances: DIMACS benchmark (Johnson and Trick 1996).</p>
+    <p>BPCOL+: an exact branch-and-price algorithm for the graph coloring problem, by M. Zheng, <a class="author" href="https://www.hbku.edu.qa/en/node/24541" target="_blank" rel="noopener">R. Baldacci</a>, <a class="author" href="https://fabiofurini.github.io/" target="_blank" rel="noopener">F. Furini</a> and <a class="author" href="https://cm.hust.edu.cn/info/1774/24559.htm" target="_blank" rel="noopener">Q. Wu</a>, <a href="https://arxiv.org/abs/2606.08356">arXiv:2606.08356</a> (2026). Instances: DIMACS benchmark (Johnson and Trick 1996).</p>
     <p><a href="https://github.com/fabiofurini/graph-coloring-viewer">Source of this site ↗</a> · MIT License</p>
   </div>
 </footer>
