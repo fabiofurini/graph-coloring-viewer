@@ -36,15 +36,15 @@
 <section class="wrap page-head">
   <a class="back" href="method.html">← Method</a>
   <p class="eyebrow">The method · Steps 01 and 02</p>
-  <h1>A smaller graph, a <em>stronger</em> bound.</h1>
+  <h1>Preprocessing and initial colorings</h1>
   <p class="lead">Before the column generation, BPCOL+ computes a lower bound on the chromatic number χ(G), uses it to remove vertices that do not change χ(G), and finds a first coloring. When the lower bound and the number of colors of this coloring are equal, the instance is solved without column generation.</p>
-  <nav class="toc" aria-label="On this page"><a href="#bounds">Four lower bounds</a><a href="#reductions">Graph reductions</a><a href="#order">The vertex order</a><a href="#initial">Initial colorings</a></nav>
+  <nav class="toc" aria-label="On this page"><a href="#bounds">Lower bounds</a><a href="#reductions">Graph reductions</a><a href="#order">Vertex order</a><a href="#initial">Initial colorings</a></nav>
 </section>
 
 <section class="wrap msec" id="bounds">
   <div class="prose">
-    <p class="eyebrow">01 / Four lower bounds</p>
-    <h2>The largest of four bounds.</h2>
+    <p class="eyebrow">01</p>
+    <h2>Lower bounds</h2>
     <p>BPCOL+ first computes a lower bound LB on χ(G), the largest of four bounds. The first is the clique bound, the size of a clique. The clique is found within a fixed budget of elementary operations, so that the result does not depend on the machine: a short run of the branch-and-bound algorithm of Tomita et al. (2003, 2010), which on most instances proves that the clique is maximum, followed if needed by a tabu search and by a second run of the branch and bound with the remaining budget. The second is the Mycielski bound of Hebrard and Katsirelos (2020), computed with their greedy heuristic, which looks for the Mycielskian of a subgraph and can certify more colors than the size of the largest clique.</p>
     <p>The other two bounds are new, and each has its own page. Both are computed within budgets of elementary operations too.</p>
   </div>
@@ -56,23 +56,23 @@
 
 <section class="alt">
 <div class="wrap msec" id="reductions"><div class="prose">
-  <p class="eyebrow">02 / Graph reductions</p>
-  <h2>Remove the vertices that cannot matter.</h2>
+  <p class="eyebrow">02</p>
+  <h2>Graph reductions</h2>
   <p>With LB, the graph is reduced by two rules of Lucet, Mendes and Moukrim (2004), applied until no vertex can be removed. A vertex u is removed if another vertex is adjacent to all the neighbors of u: u can take the color of that vertex. A vertex of degree smaller than LB is removed: whatever the coloring of the other vertices, one of the LB colors is free for it. After each removal, the degrees and the neighborhoods are updated.</p>
   <p>The removed vertices are colored afterwards without new colors. If at any point at most LB vertices remain, the instance is solved: the remaining vertices can be colored with LB colors, and LB colors are necessary.</p>
 </div></div>
 </section>
 
 <section class="wrap msec" id="order"><div class="prose">
-  <p class="eyebrow">03 / The vertex order</p>
-  <h2>An order for the decision diagram.</h2>
+  <p class="eyebrow">03</p>
+  <h2>Vertex order</h2>
   <p>The remaining vertices are then ordered by a decomposition of the graph into paths (Morrison, Sewell and Jacobson 2014). The vertices are partitioned into vertex-disjoint paths: each path starts from a vertex of minimum degree among those not yet visited, and is extended by an unvisited neighbor of minimum degree. The vertices are ordered as they appear along the paths. This is the order of the vertices in the <a href="zdd.html">ZDD</a>, whose size can depend strongly on it.</p>
 </div></section>
 
 <section class="alt">
 <div class="wrap msec" id="initial"><div class="prose">
-  <p class="eyebrow">04 / Initial colorings</p>
-  <h2>A first coloring, and the first columns.</h2>
+  <p class="eyebrow">04</p>
+  <h2>Initial colorings</h2>
   <p>A first coloring is computed by the DSatur heuristic of Brélaz (1979), and improved by the first phase of the MMT heuristic of Malaguti, Monaci and Toth (2008), an evolutionary algorithm based on tabu search, which looks for colorings with fewer and fewer colors. We modified the implementation of the authors in two respects: its budgets are counts of elementary operations, not times, so that the colorings do not depend on the speed of the machine, and its data structures are reimplemented (bit sets for the adjacency, the color classes and the uncolored vertices, copies of the changed vertices only, incremental greedy colorings). The implementation changes reduce computing time; in our regression tests, they reproduced the same colorings at fixed operation budgets. Its random numbers come from a fixed seed.</p>
   <p>The best coloring gives the upper bound UB, and its color classes are the first columns of the <a href="pricing.html">column generation</a>. If UB = LB, the instance is solved.</p>
 </div></div>

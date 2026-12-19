@@ -36,22 +36,22 @@
 <section class="wrap page-head">
   <a class="back" href="index.html">← Home</a>
   <p class="eyebrow">The method · Overview</p>
-  <h1>How BPCOL+ colors a graph <em>exactly.</em></h1>
+  <h1>The method</h1>
   <p class="lead">BPCOL+ is a branch-and-price algorithm. It writes a coloring as a choice of stable sets, solves the linear relaxation by column generation, and looks for new stable sets on a decision diagram that it first reduces to the sets that can still improve the best coloring known. This page gives the overall picture; each component has its own page.</p>
-  <nav class="toc" aria-label="On this page"><a href="#problem">The problem</a><a href="#formulation">The formulation</a><a href="#steps">The algorithm in five steps</a></nav>
+  <nav class="toc" aria-label="On this page"><a href="#problem">The graph coloring problem</a><a href="#formulation">The set-covering formulation</a><a href="#steps">The algorithm in five steps</a></nav>
 </section>
 
 <section class="wrap msec" id="problem"><div class="prose">
-  <p class="eyebrow">01 / The problem</p>
-  <h2>Fewest colors, no edge between equal colors.</h2>
+  <p class="eyebrow">01</p>
+  <h2>The graph coloring problem</h2>
   <p>Given a graph G = (V, E), the graph coloring problem asks to color the vertices of G with the minimum number of colors, in such a way that vertices connected by an edge receive different colors. This minimum number of colors is called the chromatic number of G and is denoted by χ(G).</p>
   <p>An exact algorithm must do two things. It must find a coloring, whose number of colors is an upper bound UB on χ(G), and it must prove that no coloring with fewer colors exists, with a lower bound LB on χ(G). The instance is solved when LB = UB: the coloring is then optimal, and its number of colors is χ(G).</p>
 </div></section>
 
 <section class="alt">
 <div class="wrap msec" id="formulation"><div class="prose">
-  <p class="eyebrow">02 / The formulation</p>
-  <h2>Colors as stable sets.</h2>
+  <p class="eyebrow">02</p>
+  <h2>The set-covering formulation</h2>
   <p>The vertices that receive the same color form a stable set: no edge joins two of them. A coloring with k colors is therefore a choice of k stable sets that together contain every vertex, and χ(G) is the smallest such k. It is enough to consider the maximal stable sets, to which no vertex can be added.</p>
   <p>Let 𝒮 be the family of all maximal stable sets of G, and, for each vertex v ∈ V, let 𝒮(v) ⊆ 𝒮 be the maximal stable sets that contain v. For each S ∈ 𝒮, a binary variable ξ<sub>S</sub> is equal to 1 if and only if S is chosen, that is, if S is one of the color classes. The set-covering formulation of Mehrotra and Trick (1996) reads:</p>
   <div class="model" role="math" aria-label="Set-covering formulation: minimize the sum of xi_S over all maximal stable sets S, subject to: for every vertex v, the sum of xi_S over the maximal stable sets containing v is at least 1; xi_S binary.">
@@ -77,8 +77,8 @@
 
 <section class="wrap msec" id="steps">
   <div class="prose">
-    <p class="eyebrow">03 / The algorithm in five steps</p>
-    <h2>Five chances to close the gap.</h2>
+    <p class="eyebrow">03</p>
+    <h2>The algorithm in five steps</h2>
     <p>BPCOL+ runs the five steps below in this order. Each step can raise the lower bound or lower the upper bound, and the algorithm stops as soon as the two meet: many instances are solved before the search tree is built.</p>
   </div>
   <ol class="flow">

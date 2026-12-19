@@ -36,21 +36,21 @@
 <section class="wrap page-head">
   <a class="back" href="method.html">← Method</a>
   <p class="eyebrow">The method · Steps 03 and 05</p>
-  <h1>Pricing the columns, branching on <em>stable sets.</em></h1>
+  <h1>Column generation, pricing and branching</h1>
   <p class="lead">At each node of the search tree, BPCOL+ solves the linear relaxation of the set-covering formulation by column generation: a linear program with the stable sets generated so far, and a pricing problem that looks for a new stable set that can improve it. When the solution of the relaxation is fractional, the node is split in two by choosing a stable set or by forbidding it.</p>
-  <nav class="toc" aria-label="On this page"><a href="#cg">Column generation</a><a href="#pricing">The pricing problem</a><a href="#root">Pricing at the root node</a><a href="#safe">Safe bounds</a><a href="#tree">Pricing in the search tree</a><a href="#branching">Branching</a></nav>
+  <nav class="toc" aria-label="On this page"><a href="#cg">Column generation</a><a href="#pricing">The pricing problem</a><a href="#root">Pricing at the root node</a><a href="#safe">Numerically safe lower bounds</a><a href="#tree">Pricing in the search tree</a><a href="#branching">Branching</a></nav>
 </section>
 
 <section class="wrap msec" id="cg"><div class="prose">
-  <p class="eyebrow">01 / Column generation</p>
-  <h2>A few columns at a time.</h2>
+  <p class="eyebrow">01</p>
+  <h2>Column generation</h2>
   <p>The linear relaxation of the set-covering formulation, the master problem, has one column for each maximal stable set of the graph, far too many to list. Column generation works with the restricted master problem, which contains only the columns generated so far, starting from the color classes of the <a href="preprocessing.html#initial">initial colorings</a>. At each iteration, the restricted master problem is solved with the simplex algorithm, which gives a primal solution and the dual values π<sub>v</sub> of the vertices; then the pricing problem looks for columns of negative reduced cost. If it finds some, they are added and a new iteration starts; otherwise the solution of the restricted master problem is optimal for the master problem, and its value is a lower bound at the node.</p>
 </div></section>
 
 <section class="alt">
 <div class="wrap msec" id="pricing"><div class="prose">
-  <p class="eyebrow">02 / The pricing problem</p>
-  <h2>The stable set of largest dual weight.</h2>
+  <p class="eyebrow">02</p>
+  <h2>The pricing problem</h2>
   <p>The reduced cost of a maximal stable set S is rc(S, π) = 1 − Σ<sub>v ∈ S</sub> π<sub>v</sub>. The pricing problem asks for a maximal stable set of minimum reduced cost among those not forbidden by branching:</p>
   <p class="formula-line">rc*(π) = min { rc(S, π) : S maximal stable set, not forbidden }.</p>
   <p>If rc*(π) &lt; 0, the corresponding column is added; otherwise no column can improve the relaxation. At the root node, where no set is forbidden, this is a maximum-weight stable set problem with the dual values as vertex weights, a problem that is itself NP-hard. In the search tree, the forbidden sets change its structure, and BPCOL+ solves it on a decision diagram.</p>
@@ -58,16 +58,16 @@
 </section>
 
 <section class="wrap msec" id="root"><div class="prose">
-  <p class="eyebrow">03 / Pricing at the root node</p>
-  <h2>A heuristic first, an exact algorithm when it fails.</h2>
+  <p class="eyebrow">03</p>
+  <h2>Pricing at the root node</h2>
   <p>At the root node, BPCOL+ uses two pricers. At each iteration it first calls a heuristic, the multi-neighborhood tabu search MN/TS of Wu, Hao and Glover (2012), which looks for a stable set of negative reduced cost. Only when the heuristic finds none is the exact branch-and-bound algorithm TSM-MWC of Jiang, Li, Liu and Manyà (2018) called, to solve the pricing problem to optimality. If the exact pricer finds a column of negative reduced cost, the next iteration starts again with the heuristic; otherwise the column generation ends, and its optimal value, rounded up, is a lower bound on χ(G).</p>
   <p>To make both pricers faster, the vertices with zero dual value are discarded before the search. Each stable set found is extended to a maximal stable set by adding vertices, and the corresponding column is added to the restricted master problem.</p>
 </div></section>
 
 <section class="alt">
 <div class="wrap msec" id="safe"><div class="prose">
-  <p class="eyebrow">04 / Safe bounds</p>
-  <h2>Bounds that floating point cannot break.</h2>
+  <p class="eyebrow">04</p>
+  <h2>Numerically safe lower bounds</h2>
   <p>The linear-programming solver works in floating-point arithmetic, so its dual values can carry small errors, and a bound computed from them could close a node that should stay open. BPCOL+ uses the scaling-and-rounding technique of Held, Cook and Sewell (2012): the dual values are multiplied by an integer factor κ and rounded down, π̌<sub>v</sub> = ⌊κ π<sub>v</sub>⌋, and the pricing, the bounds and the reduced costs are computed in integer arithmetic. Since π̌/κ is never larger than π, the tests are conservative: a node is closed only when the bound obtained in this way proves it.</p>
   <p>A second safe bound, due to Farley (1990), is valid before the column generation ends. If S̃ is the stable set of largest scaled weight found by the exact pricer, dividing the scaled dual values by its weight gives a dual-feasible vector, and therefore the lower bound</p>
   <p class="formula-line">LB<sub>F</sub> = ⌈ Σ<sub>v</sub> π̌<sub>v</sub> / Σ<sub>v ∈ S̃</sub> π̌<sub>v</sub> ⌉</p>
@@ -76,16 +76,16 @@
 </section>
 
 <section class="wrap msec" id="tree"><div class="prose">
-  <p class="eyebrow">05 / Pricing in the search tree</p>
-  <h2>A longest path on a diagram.</h2>
+  <p class="eyebrow">05</p>
+  <h2>Pricing in the search tree</h2>
   <p>After the column generation of the root node, BPCOL+ builds a zero-suppressed decision diagram (ZDD) that encodes the maximal stable sets of the graph, reduced when possible to those that can belong to a better coloring; its construction has its <a href="zdd.html">own page</a>. The ZDD is the exact pricer for the rest of the search. Each high arc of the diagram receives the scaled dual value of its vertex and each low arc the value zero, so the pricing problem becomes a longest path from the root of the diagram to its terminal 1, which is computed by dynamic programming in topological order (Morrison et al. 2016).</p>
   <p>Once the column of a stable set S has been added to the restricted master problem, the path of S is removed from the diagram with the RestrictSet procedure of Morrison et al. (2016), which removes exactly that set and keeps all the others. The sets forbidden by branching are removed in the same way.</p>
 </div></section>
 
 <section class="alt">
 <div class="wrap msec" id="branching"><div class="prose">
-  <p class="eyebrow">06 / Branching</p>
-  <h2>Fix a stable set in, or out.</h2>
+  <p class="eyebrow">06</p>
+  <h2>Branching</h2>
   <p>At a node, if the solution ξ* of the master problem is integral, or if the safe lower bound reaches UB, the node is closed. Otherwise BPCOL+ branches on the most fractional variable ξ<sub>S</sub>: in the left child the set S is chosen (ξ<sub>S</sub> = 1), in the right child it is forbidden (ξ<sub>S</sub> = 0). This rule, branching on the master variables, was used for graph coloring by Malaguti, Monaci and Toth (2011) and by Morrison et al. (2016).</p>
   <p>Both decisions are enforced in the restricted master problem by changing a bound of the variable: its lower bound becomes 1 when S is chosen, its upper bound 0 when S is forbidden, and the original bounds are restored when the search backtracks. The structure of the restricted master problem never changes, so the LP solver can start from the previous basis. In the pricing, a chosen set covers its vertices, whose dual values are set to zero, and a forbidden set is removed from the ZDD, so that it cannot be generated again. Forbidding sets can leave a vertex without any column that covers it; in that case artificial columns with a single vertex restore the feasibility of the restricted master problem.</p>
   <p>Branching on master variables is known to disrupt the structure of the pricing problem: a forbidden set must not be generated again, which a maximum-weight stable set algorithm cannot easily enforce. On the ZDD, a set is removed by changing only its own path in the diagram. The search tree is explored depth first.</p>

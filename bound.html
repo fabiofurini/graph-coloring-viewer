@@ -36,15 +36,15 @@
 <section class="wrap page-head">
   <a class="back" href="method.html">← Method</a>
   <p class="eyebrow">A new lower bound · December 2026</p>
-  <h1>Generalized Mycielskians: a bound that closes the <em>Insertions.</em></h1>
+  <h1>The generalized Mycielski bound</h1>
   <p class="lead">We have developed a new lower bound on the chromatic number for the preprocessing of BPCOL+. It looks in the graph for the image of a generalized Mycielskian of a clique. With it, BPCOL+ solves all the 25 Insertions and FullIns instances of DIMACS in less than 1.5 seconds each, and, together with the known upper bounds, establishes the chromatic numbers of two DIMACS instances introduced in 2002 that had remained open for over two decades: 1-Insertions_6 and 3-Insertions_5, closed on 13 December 2026.</p>
   <div class="callout gm-callout"><p class="label">Not yet in the arXiv version</p><p>The bound will be in the revised version of the paper and in the next release of the code. The results on this page have been confirmed by an independent run of the new version of the code; the complete results will come from the final campaign of the paper. The <a href="parity.html">parity bound</a>, which counts the cliques of the graph modulo 2, has its own page.</p></div>
-  <nav class="toc" aria-label="On this page"><a href="#why">Why clique bounds can be weak</a><a href="#construction">Building graphs that need more colors</a><a href="#generalized">Generalized Mycielskians</a><a href="#bound">How the bound works</a><a href="#try">Try it</a><a href="#insertions">The Insertions</a><a href="#results">Results</a><a href="#proofs">Proofs</a></nav>
+  <nav class="toc" aria-label="On this page"><a href="#why">Limits of the clique bound</a><a href="#construction">The Mycielski construction</a><a href="#generalized">Generalized Mycielskians</a><a href="#bound">The bound</a><a href="#try">Interactive example</a><a href="#insertions">The Insertions and FullIns instances</a><a href="#results">Computational results</a><a href="#proofs">Proofs</a></nav>
 </section>
 
 <section class="wrap msec" id="why"><div class="prose">
-  <p class="eyebrow">01 / Why clique bounds can be weak</p>
-  <h2>Small chromatic numbers, weak bounds.</h2>
+  <p class="eyebrow">01</p>
+  <h2>Limits of the clique bound</h2>
   <p>A clique of size three proves that a graph needs at least three colors. But what if the graph contains no triangles at all? Can we still prove that it needs four, five, or even seven colors? Our approach looks for more general structures whose chromatic number is known. Each time we extend one of these structures, we can certify that one additional color is necessary.</p>
   <p>BPCOL+ proves that a coloring is optimal with a lower bound on the chromatic number χ(G) of a graph G. Before the search, the version of BPCOL+ described on arXiv has two of them: the size of a largest clique, and the Mycielski bound of Hebrard and Katsirelos (2020). During the search, it has the linear relaxation of the set-covering formulation, whose value is the fractional chromatic number χ<sub>f</sub>(G).</p>
   <p>On some families of the DIMACS benchmark all of these bounds are weak. The Insertions graphs have no triangles, so the clique bound is 2, while χ(G) is between 4 and 7. The fractional chromatic number is also far from χ(G) on graphs of this kind: on the Grötzsch graph, the smallest triangle-free graph with χ(G) = 4, χ<sub>f</sub>(G) = 29/10, so the relaxation proves only χ(G) ≥ 3. The search tree must then prove by enumeration that no coloring with fewer colors exists.</p>
@@ -54,8 +54,8 @@
 <section class="alt">
 <div class="wrap msec" id="construction">
   <div class="prose">
-    <p class="eyebrow">02 / How to build graphs that require more colors</p>
-    <h2>One more color, and still no triangle.</h2>
+    <p class="eyebrow">02</p>
+    <h2>The Mycielski construction</h2>
     <p>Mycielski (1955) showed how to add one color without creating a triangle. Take a graph T. For each vertex x of T, add a new vertex x′ adjacent to the neighbors of x in T; then add one more vertex, the apex, adjacent to all the new vertices x′. The result, the <em>Mycielskian</em> of T, needs one color more than T, and it has no triangle if T has none. Starting from a single edge K<sub>2</sub> and repeating the construction gives:</p>
   </div>
   <div class="pending gm-table gm-small">
@@ -87,8 +87,8 @@
 </section>
 
 <section class="wrap msec" id="generalized"><div class="prose">
-  <p class="eyebrow">03 / From Mycielski to generalized Mycielskians</p>
-  <h2>Copies of a graph, joined level by level.</h2>
+  <p class="eyebrow">03</p>
+  <h2>Generalized Mycielskians</h2>
   <p>The construction can use more than one level of new vertices. Let T be a graph and r ≥ 1 an integer. The <em>generalized Mycielskian</em> M<sub>r</sub>(T) has r copies of the vertices of T, called levels 0, 1, …, r − 1, and one more vertex w, the apex. The vertex (x, i) is the copy of x at level i. The edges are:</p>
   <ul>
     <li>(x, 0)(y, 0) for every edge xy of T: level 0 is a copy of T;</li>
@@ -103,8 +103,8 @@
 <section class="alt">
 <div class="wrap msec" id="bound">
   <div class="prose">
-    <p class="eyebrow">04 / How the new bound works</p>
-    <h2>Find the image of such a graph in G.</h2>
+    <p class="eyebrow">04</p>
+    <h2>The bound</h2>
     <p>The bound does not need to find a copy of one of these graphs in G: an image under a homomorphism is enough. A <em>homomorphism</em> f from a graph T to a graph G maps each vertex of T to a vertex of G so that every edge of T goes to an edge of G. The map need not be injective: two vertices of T that are not adjacent may go to the same vertex of G, so T can have more vertices than its image.</p>
   </div>
   <figure class="zfig gm-fig">
@@ -133,8 +133,8 @@
 
 <section class="wrap msec" id="try">
   <div class="prose">
-    <p class="eyebrow">05 / Try the bound yourself</p>
-    <h2>One step, one more color.</h2>
+    <p class="eyebrow">05</p>
+    <h2>Interactive example</h2>
     <p>The figure runs the bound in the page on five graphs, one extension step at a time. It starts from C<sub>7</sub>: with steps of r ≤ 2 nothing is found and the bound stays at 2; allowing longer paths, one step with r = 3 proves χ(G)&nbsp;≥&nbsp;3.</p>
   </div>
   <figure class="zfig gm-fig" id="gmRun">
@@ -171,8 +171,8 @@
 <section class="alt">
 <div class="wrap msec" id="insertions">
   <div class="prose">
-    <p class="eyebrow">06 / Why it solves the Insertions instances</p>
-    <h2>The benchmark is built this way.</h2>
+    <p class="eyebrow">06</p>
+    <h2>The Insertions and FullIns instances</h2>
     <p>Start from K<sub>2</sub> and apply the generalized Mycielskian with r = 3 five times. Each step makes three copies of the vertices and adds the apex, and by the theorem it adds one color:</p>
   </div>
   <div class="pending gm-table gm-small">
@@ -198,8 +198,8 @@
 
 <section class="wrap msec" id="results">
   <div class="prose">
-    <p class="eyebrow">07 / Computational results</p>
-    <h2>All Insertions and FullIns instances solved, two open ones closed.</h2>
+    <p class="eyebrow">07</p>
+    <h2>Computational results</h2>
     <p>With the new bound, BPCOL+ solves all the 25 Insertions and FullIns instances of DIMACS, 11 Insertions and 14 FullIns, before the column generation starts, in less than 1.5 seconds each. This has been confirmed by an independent run of the new version of the code on a different machine.</p>
     <p>The table lists only the instances on which the new bound is larger than the maximum of the clique bound and of the Mycielski bound: 22 of the 25 Insertions and FullIns instances, and three instances of other families. On 1-FullIns_3, 1-FullIns_4 and 1-FullIns_5 the new bound does not exceed the previous bounds, so they are not listed.</p>
     <p>Two of the listed instances, introduced in 2002, had remained open for over two decades. The new bound matches the best known upper bounds of 7 and 6 for 1-Insertions_6 and 3-Insertions_5, thereby establishing their chromatic numbers for the first time, to the best of our knowledge; BPCOL+ finds colorings with 7 and 6 colors, checked on every edge.</p>
@@ -241,8 +241,8 @@
 
 <section class="alt">
 <div class="wrap msec" id="proofs"><div class="prose">
-  <p class="eyebrow">08 / Mathematical details and proofs</p>
-  <h2>What is proved, and what is assumed.</h2>
+  <p class="eyebrow">08</p>
+  <h2>Proofs</h2>
   <p>For k = 2 the theorem of Section 03 is a theorem of Stiebitz (1985), stated as Theorem 1 by Müller and Stehlík (2019): every graph obtained from K<sub>2</sub> by s generalized Mycielskians, with any r ≥ 1 at each step, needs at least s + 2 colors. Its proofs use the Borsuk–Ulam theorem. The case k ≥ 3 follows directly, because M<sub>1</sub>(K<sub>j</sub>) = K<sub>j+1</sub>: K<sub>k</sub> is itself obtained from K<sub>2</sub> by k − 2 steps with r = 1, so T is obtained from K<sub>2</sub> by k − 2 + t steps and needs at least k + t colors; the upper bound k + t follows from χ(M<sub>r</sub>(T)) ≤ χ(T) + 1.</p>
   <p>The extension step and the bound are proved in Lean 4 with the mathlib library, as the other results of the paper: a clique and a sequence of extension steps that satisfy (i) and (ii) prove χ(G) ≥ |K| + t. When every step has r = 1 or r = 2 the proof is complete, and it includes the theorem of Mycielski. For steps with r ≥ 3, the only hypothesis is the theorem of Stiebitz for K<sub>2</sub>: its proof is topological, and the tools it needs are not yet in mathlib. The passage from K<sub>2</sub> to K<sub>k</sub> through M<sub>1</sub> is proved. The formalization will be public together with the code.</p>
   <p>The implementation was also tested on random generalized Mycielskians of cliques, where the bound reaches χ(G), and on thousands of other small graphs, where it never exceeds the chromatic number computed by an exact search. A second implementation, written independently for this page, finds the same bounds on the examples above.</p>

@@ -36,15 +36,15 @@
 <section class="wrap page-head">
   <a class="back" href="method.html">← Method</a>
   <p class="eyebrow">A parity-based preprocessing bound · December 2026</p>
-  <h1>Cliques counted modulo 2: one more color, <em>before the column generation.</em></h1>
+  <h1>The parity bound</h1>
   <p class="lead">A lower bound computed in the preprocessing of BPCOL+. When the best lower bound is the size k of a clique, it looks for a family of cliques with k vertices whose counts modulo 2 rule out every coloring with k colors. Each certificate gives an explicit solution of the dual of the linear relaxation, so the bound is available before the column generation starts, at a small cost. With it, BPCOL+ solves ash608GPIA and ash958GPIA in less than one second.</p>
   <div class="callout gm-callout"><p class="label">Not yet in the arXiv version</p><p>The bound will be in the revised version of the paper and in the next release of the code. The results on this page have been confirmed by an independent run of the new version of the code; the complete results will come from the final campaign of the paper. The first new bound, the <a href="bound.html">generalized Mycielski bound</a>, has its own page.</p></div>
-  <nav class="toc" aria-label="On this page"><a href="#why">Why improve the clique bound</a><a href="#parity">The parity argument</a><a href="#elimination">Finding certificates</a><a href="#dual">A dual solution</a><a href="#results">DIMACS instances</a><a href="#literature">Literature and proofs</a></nav>
+  <nav class="toc" aria-label="On this page"><a href="#why">The clique bound</a><a href="#parity">The parity argument</a><a href="#elimination">Finding certificates</a><a href="#dual">Dual solutions</a><a href="#results">Results on the DIMACS instances</a><a href="#literature">Literature and proofs</a></nav>
 </section>
 
 <section class="wrap msec" id="why"><div class="prose">
-  <p class="eyebrow">01 / Why the clique bound can be improved</p>
-  <h2>When the best bound is a clique.</h2>
+  <p class="eyebrow">01</p>
+  <h2>The clique bound</h2>
   <p>In the preprocessing, BPCOL+ computes four lower bounds on the chromatic number χ(G) of the graph G to be colored and keeps the largest: the clique bound, the size of a clique found within a fixed budget of operations; the Mycielski bound of Hebrard and Katsirelos (2020); the <a href="bound.html">generalized Mycielski bound</a>; and the parity bound of this page. The first three are computed first. When the largest of them is the size k of the clique, the parity bound tries to prove χ(G) ≥ k + 1.</p>
   <p>The linear relaxation of the set-covering formulation can prove the same: its value is the fractional chromatic number χ<sub>f</sub>(G), and χ(G) ≥ ⌈χ<sub>f</sub>(G)⌉. But χ<sub>f</sub>(G) is known only at the end of the column generation of the root node. The parity bound obtains part of this information before the column generation starts: if the initial heuristic then finds a coloring with k + 1 colors, the instance is solved at once.</p>
 </div></section>
@@ -52,8 +52,8 @@
 <section class="alt">
 <div class="wrap msec" id="parity">
   <div class="prose">
-    <p class="eyebrow">02 / The parity argument</p>
-    <h2>Count the occurrences of one color.</h2>
+    <p class="eyebrow">02</p>
+    <h2>The parity argument</h2>
     <p>Suppose that a graph can be colored with three colors. Every triangle must contain exactly one vertex of each color. If we select four triangles and count how many times a red vertex occurs in them, counting repeated occurrences separately, the answer must therefore be four. But what if the structure of the selected triangles forces this number to be odd? This contradiction proves that at least four colors are needed.</p>
     <p>The figure applies this argument to five small graphs, which together show the four types of certificates described below. Each example starts from a family of cliques that gives a contradiction, explained next to the graph with its actual vertices and counts. Click the cliques in the list to change the family, and see when the argument works and when it does not.</p>
   </div>
@@ -87,8 +87,8 @@
 
 <section class="wrap msec" id="elimination">
   <div class="prose">
-    <p class="eyebrow">03 / Finding certificates</p>
-    <h2>Linear algebra over GF(2).</h2>
+    <p class="eyebrow">03</p>
+    <h2>Finding certificates</h2>
     <p>Certificates are found by linear algebra over the field with two elements, GF(2), whose operations are the addition and the multiplication of integers modulo 2. If x<sub>v</sub> ∈ {0, 1} indicates whether the vertex v belongs to a given color class, every k-clique Q gives the equation</p>
     <p class="formula-line">Σ<sub>v ∈ Q</sub> x<sub>v</sub> = 1,</p>
     <p>and an edge certificate is a set of these equations whose sum modulo 2 is x<sub>u</sub> + x<sub>w</sub> = 0. Hence, an edge certificate exists if and only if, for some edge uw, the equation x<sub>u</sub> + x<sub>w</sub> = 0 is a sum modulo 2 of equations of k-cliques, which Gaussian elimination decides. The same elimination detects three other types of certificates, which arise from the same parity argument. The four types are:</p>
@@ -113,8 +113,8 @@
 
 <section class="alt">
 <div class="wrap msec" id="dual"><div class="prose">
-  <p class="eyebrow">04 / A dual solution</p>
-  <h2>A certificate is a point of the dual.</h2>
+  <p class="eyebrow">04</p>
+  <h2>Dual solutions</h2>
   <p>An edge certificate proves more than χ(G) ≥ k + 1. Let <span class="scr">𝒬</span> be an edge certificate with m members and O = {u, w}, and define</p>
   <p class="formula-line">π<sub>v</sub> = (d<sub>v</sub> + 1) / m for v ∈ {u, w}, &nbsp; π<sub>v</sub> = d<sub>v</sub> / m otherwise.</p>
   <p>Then π is a feasible solution of the dual of the linear relaxation of the set-covering formulation: every stable set S has Σ<sub>v ∈ S</sub> π<sub>v</sub> ≤ 1. Indeed, S meets each clique in at most one vertex, so Σ<sub>v ∈ S</sub> d<sub>v</sub> ≤ m; and if S contains u or w, it contains exactly one of them, so |S ∩ O| = 1 while m is even, and the sum, which has the parity of |S ∩ O|, is odd and therefore at most m − 1; adding the 1 of u or w gives at most m, and Σ<sub>v ∈ S</sub> π<sub>v</sub> ≤ 1. Since Σ<sub>v</sub> d<sub>v</sub> = km,</p>
@@ -127,8 +127,8 @@
 
 <section class="wrap msec" id="results">
   <div class="prose">
-    <p class="eyebrow">05 / Application to the DIMACS instances</p>
-    <h2>Three DIMACS instances closed before the column generation.</h2>
+    <p class="eyebrow">05</p>
+    <h2>Results on the DIMACS instances</h2>
     <p>On DSJC125.1, ash608GPIA and ash958GPIA, the parity bound raises the lower bound of the preprocessing to the chromatic number. BPCOL+ then solves them as soon as the initial heuristic finds an optimal coloring, in less than one second each. These results have been confirmed by an independent run of the new version of the code on a different machine. The parity bound also raises the lower bound of the preprocessing on two other DIMACS instances, flat300_26_0 from 11 to 12 and DSJC1000.5 from 14 to 15; these values remain far below the chromatic number of flat300_26_0, 26, and the best known lower bound of DSJC1000.5, 73. The run of the final version of the code on all the 137 DIMACS instances confirms that these five are the only DIMACS instances on which the parity bound raises the lower bound of the preprocessing. The results on the Erdős–Rényi instances will come from the final computational campaign of the paper.</p>
   </div>
   <div class="pending gm-table">
@@ -149,8 +149,8 @@
 
 <section class="alt">
 <div class="wrap msec" id="literature"><div class="prose">
-  <p class="eyebrow">06 / Literature and proofs</p>
-  <h2>What is known, and what is proved.</h2>
+  <p class="eyebrow">06</p>
+  <h2>Literature and proofs</h2>
   <p>De Loera, Lee, Malkin and Margulies (2011) proved that ash331GPIA, ash608GPIA and ash958GPIA are not 3-colorable with Nullstellensatz certificates of degree one over GF(2), for a different polynomial encoding of the colorings. The parity argument itself has a long history. A family of type (a) of Section 03, an odd number of cliques in which every vertex belongs to an even number of members, is the mechanism of the parity proofs of the Kochen–Specker theorem of quantum mechanics: in the proof with 18 vectors of Cabello, Estebaranz and García-Alcaine (1996), the nine orthogonal bases are nine 4-cliques of the orthogonality graph, and every vector belongs to two of them. Lisoněk, Raussendorf and Singh (2014) search for such families by enumerating the cliques of the orthogonality graph and applying linear algebra over GF(2). The inequalities behind the dual solutions of the four types are rank-one Chvátal–Gomory cuts, related to the strengthened clique-family inequalities of Letchford and Ventura (2021). What BPCOL+ adds is the use of these constructions in the preprocessing of a branch-and-price algorithm for graph coloring: the search of the k-cliques for the four types of certificates, an explicit family returned with each certificate, and a dual solution available before the column generation starts.</p>
   <p>The parity argument and the dual solutions of the four types are proved in Lean 4 in full generality, as the other propositions of the paper. The enumeration of the cliques and the elimination are not part of the formal proof: they only produce the certificate, and the independent check described above verifies that it satisfies the hypotheses of the theorems. The certificates of the figure and of the example of ash958GPIA were also checked by separate programs, written for this page.</p>
 </div></div>
